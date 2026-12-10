@@ -209,7 +209,7 @@ svg{display:block}
     <div class="row"><span>Альбом</span><button class="btn warn" id="pClear">Очистити альбом</button></div>
     <div class="row"><span>Весь екран</span><button class="btn" id="pFull">Розгорнути</button></div>
     <button class="btn main" id="pClose">Готово, повернутися</button>
-    <p style="margin:10px 0 0;font-size:13px;text-align:center">Версія 8</p>
+    <p style="margin:10px 0 0;font-size:13px;text-align:center">Версія 9</p>
   </div>
 </div>
 
@@ -518,6 +518,23 @@ $("#recList").addEventListener("click",async e=>{const b=e.target.closest("butto
 let sessT=null;
 function startTimer(){clearTimeout(sessT);if(!S.timer)return;sessT=setTimeout(()=>{$("#sleep").classList.add("on");$("#again").classList.remove("on");tone(523,0,.5,"sine",.15);tone(392,.4,.8,"sine",.15);say("Час відпочити! Па-па!")},S.timer*60000)}
 startTimer();
+
+/* ---------- системна кнопка «Назад» ---------- */
+/* Тримаємо в історії один «запобіжний» запис. Кнопка «Назад» знімає його,
+   ми робимо крок назад усередині додатка і ставимо запис знову.
+   Chrome пропускає записи, додані без дотику, тому ставимо його ще й при дотиках. */
+let armed=false;
+const arm=()=>{if(armed)return;try{history.pushState({rozm:1},"");armed=true}catch(e){}};
+function stepBack(){
+  if($("#recorder").classList.contains("on")){$("#recClose").click();return}
+  if($("#parent").classList.contains("on")){$("#parent").classList.remove("on");return}
+  if($("#viewer").classList.contains("on")){$("#viewer").classList.remove("on");return}
+  if(screen==="paint")show(curSec?"section":"home");
+  else if(screen!=="home")show("home");
+}
+window.addEventListener("popstate",()=>{armed=false;stepBack();arm()});
+document.addEventListener("pointerdown",arm,true);
+arm();
 
 /* ---------- запуск ---------- */
 document.addEventListener("contextmenu",e=>e.preventDefault());
