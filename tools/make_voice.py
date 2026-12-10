@@ -11,8 +11,8 @@ from xml.sax.saxutils import escape
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PHRASES = json.loads((ROOT / "tools/phrases.json").read_text(encoding="utf-8"))
 OUT = ROOT / "voice"
-REV = "r2"          # змінюйте при перегенерації, щоб планшети не брали старі файли з кешу
-LEAD_MS = 350       # тиша на початку кожної фрази, мс
+REV = "r3"          # змінюйте при перегенерації, щоб планшети не брали старі файли з кешу
+LEAD_MS = 700       # тиша на початку кожної фрази, мс
 import shutil
 shutil.rmtree(OUT, ignore_errors=True)
 OUT.mkdir(exist_ok=True)
@@ -45,6 +45,16 @@ try:
                 voice.synthesize_wav(text, w, syn_config=SynthesisConfig(speaker_id=sid, length_scale=1.15))
             to_mp3(wav, d / f"{i}-{REV}.mp3")
         voices.append({"id": vid, "name": NAMES.get(name, name)})
+        for probe in ("Червоний", "— Червоний", "... Червоний"):
+            with wave.open("/tmp/probe.wav", "wb") as w:
+                voice.synthesize_wav(probe, w, syn_config=SynthesisConfig(speaker_id=sid, length_scale=1.15))
+            with wave.open("/tmp/probe.wav", "rb") as w:
+                fr = w.readframes(w.getnframes()); sr = w.getframerate()
+            import array
+            a = array.array("h", fr); th = 600
+            first = next((i for i, x in enumerate(a) if abs(x) > th), 0)
+            last = len(a) - next((i for i, x in enumerate(reversed(a)) if abs(x) > th), 0)
+            print(f"PROBE {name} {probe!r}: voiced {(last-first)/sr:.3f}s start {first/sr:.3f}s")
         print("piper", name, "ok")
 except Exception as e:  # не зупиняємо всю генерацію
     print("Piper failed:", e)
