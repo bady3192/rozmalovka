@@ -193,6 +193,7 @@ svg{display:block}
     <div class="row"><span>Альбом</span><button class="btn warn" id="pClear">Очистити альбом</button></div>
     <div class="row"><span>Весь екран</span><button class="btn" id="pFull">Розгорнути</button></div>
     <button class="btn main" id="pClose">Готово, повернутися</button>
+    <p style="margin:10px 0 0;font-size:13px;text-align:center">Версія 4</p>
   </div>
 </div>
 
@@ -437,7 +438,9 @@ startTimer();
 document.addEventListener("contextmenu",e=>e.preventDefault());
 document.addEventListener("gesturestart",e=>e.preventDefault());
 renderHome();
-if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}})}
 }
 </script>
 </body>
