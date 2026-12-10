@@ -108,6 +108,16 @@ svg{display:block}
 .anim-flap{animation:flap .35s ease-in-out 8}
 @keyframes flap{50%{transform:scaleX(.7) translateY(-3%)}}
 #art{transform-origin:center}
+.anim-fly{animation:fly 2.4s ease-in-out}
+@keyframes fly{0%{transform:none}40%{transform:translateY(-120%)}41%{transform:translateY(120%)}100%{transform:none}}
+#tiles{grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,1000px)}
+.tile.sec{display:flex;flex-direction:column;padding:6% 6% 4%}
+.tile.sec .pv{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:4%}
+.tile.sec .pv svg{width:100%;height:100%}
+.tile.sec b{font-size:clamp(18px,2.6vw,28px);color:#1d5fa8;margin-top:4px}
+#section{flex-direction:column;align-items:center;gap:12px;overflow-y:auto}
+#secGrid{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,calc((100vh - 110px)*1.02))}
+#section h2{margin:6px 0 0;font-size:clamp(26px,4vw,40px);color:#1d5fa8}
 /* панель батьків */
 #parent{position:fixed;inset:0;background:#0007;display:none;place-items:center;z-index:60;padding:16px}
 #parent.on{display:grid}
@@ -143,9 +153,15 @@ svg{display:block}
   <div class="grid" id="tiles"></div>
 </section>
 
+<section id="section" class="screen" aria-label="Розділ">
+  <button class="corner l" data-go="home" aria-label="До розділів" style="position:fixed;top:calc(var(--st) + 12px);left:calc(var(--sl) + 12px)"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="#1d5fa8"/></svg></button>
+  <h2 id="secTitle"></h2>
+  <div class="grid" id="secGrid"></div>
+</section>
+
 <section id="paint" class="screen" aria-label="Розмальовка">
   <div class="stage">
-    <button class="corner l" data-go="home" aria-label="До картинок"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="#1d5fa8"/></svg></button>
+    <button class="corner l" data-go="back" aria-label="Назад до картинок"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="#1d5fa8"/></svg></button>
     <div id="art"></div>
   </div>
   <div class="palette" data-pal></div>
@@ -193,7 +209,7 @@ svg{display:block}
     <div class="row"><span>Альбом</span><button class="btn warn" id="pClear">Очистити альбом</button></div>
     <div class="row"><span>Весь екран</span><button class="btn" id="pFull">Розгорнути</button></div>
     <button class="btn main" id="pClose">Готово, повернутися</button>
-    <p style="margin:10px 0 0;font-size:13px;text-align:center">Версія 7</p>
+    <p style="margin:10px 0 0;font-size:13px;text-align:center">Версія 8</p>
   </div>
 </div>
 
@@ -264,7 +280,72 @@ const PICS=[
   <ellipse class="r" cx="200" cy="222" rx="17" ry="88"/>
   <circle class="r" cx="200" cy="118" r="24"/>
   <path class="ln" d="M192 98Q180 58 156 52M208 98Q220 58 244 52"/>
-  <circle class="k" cx="156" cy="52" r="8"/><circle class="k" cx="244" cy="52" r="8"/>`}
+  <circle class="k" cx="156" cy="52" r="8"/><circle class="k" cx="244" cy="52" r="8"/>`},
+ {id:"boy",name:"Хлопчик",intro:"Хлопчик! Розфарбуй хлопчика",done:"Хлопчик каже: Привіт!",anim:"bounce",svg:`
+  <rect class="r" x="158" y="296" width="38" height="78" rx="14"/><rect class="r" x="204" y="296" width="38" height="78" rx="14"/>
+  <ellipse class="r" cx="122" cy="250" rx="22" ry="56" transform="rotate(28 122 250)"/><ellipse class="r" cx="278" cy="250" rx="22" ry="56" transform="rotate(-28 278 250)"/>
+  <rect class="r" x="136" y="186" width="128" height="124" rx="30"/>
+  <circle class="r" cx="200" cy="122" r="64"/>
+  <path class="r" d="M136 116Q136 50 200 50Q264 50 264 116Q236 88 200 96Q166 86 136 116Z"/>
+  <circle class="k" cx="178" cy="128" r="8"/><circle class="k" cx="222" cy="128" r="8"/><path class="ln" d="M180 152q20 18 40 0"/>`},
+ {id:"girl",name:"Дівчинка",intro:"Дівчинка! Розфарбуй дівчинку",done:"Дівчинка каже: Привіт!",anim:"bounce",svg:`
+  <rect class="r" x="166" y="300" width="30" height="76" rx="12"/><rect class="r" x="204" y="300" width="30" height="76" rx="12"/>
+  <ellipse class="r" cx="128" cy="244" rx="20" ry="52" transform="rotate(30 128 244)"/><ellipse class="r" cx="272" cy="244" rx="20" ry="52" transform="rotate(-30 272 244)"/>
+  <path class="r" d="M156 186H244L292 318H108Z"/>
+  <circle class="r" cx="124" cy="112" r="30"/><circle class="r" cx="276" cy="112" r="30"/>
+  <circle class="r" cx="200" cy="120" r="64"/>
+  <path class="r" d="M136 114Q136 48 200 48Q264 48 264 114Q240 80 200 84Q160 80 136 114Z"/>
+  <circle class="k" cx="178" cy="126" r="8"/><circle class="k" cx="222" cy="126" r="8"/><path class="ln" d="M180 150q20 18 40 0"/>`},
+ {id:"ball",name:"Мʼячик",intro:"Мʼячик! Розфарбуй мʼячик",done:"Мʼячик стрибає: стриб-скок!",anim:"bounce",svg:`
+  <path class="r" d="M200 200L200 58A142 142 0 0 1 342 200Z"/><path class="r" d="M200 200L342 200A142 142 0 0 1 200 342Z"/>
+  <path class="r" d="M200 200L200 342A142 142 0 0 1 58 200Z"/><path class="r" d="M200 200L58 200A142 142 0 0 1 200 58Z"/>
+  <circle class="r" cx="200" cy="200" r="34"/>`},
+ {id:"dog",name:"Песик",intro:"Песик! Розфарбуй песика",done:"Песик каже: Гав-гав!",anim:"wiggle",svg:`
+  <path class="r" d="M298 272Q366 250 352 196Q346 184 334 194Q336 236 292 248Z"/>
+  <ellipse class="r" cx="212" cy="292" rx="100" ry="68"/>
+  <ellipse class="r" cx="160" cy="354" rx="34" ry="20"/><ellipse class="r" cx="262" cy="354" rx="34" ry="20"/>
+  <circle class="r" cx="200" cy="160" r="82"/>
+  <ellipse class="r" cx="122" cy="158" rx="28" ry="62" transform="rotate(18 122 158)"/><ellipse class="r" cx="278" cy="158" rx="28" ry="62" transform="rotate(-18 278 158)"/>
+  <ellipse class="r" cx="200" cy="196" rx="44" ry="32"/>
+  <circle class="k" cx="170" cy="140" r="10"/><circle class="k" cx="230" cy="140" r="10"/>
+  <ellipse class="k" cx="200" cy="184" rx="14" ry="10"/><path class="ln" d="M200 194v12M186 212q14 10 28 0"/>`},
+ {id:"plane",name:"Літачок",intro:"Літачок! Розфарбуй літачок",done:"Літачок летить: у-у-у!",anim:"drive",svg:`
+  <path class="r" d="M74 196L46 110H92L132 194Z"/>
+  <path class="r" d="M170 194L136 92H190L250 194Z"/>
+  <ellipse class="r" cx="200" cy="208" rx="162" ry="46"/>
+  <path class="r" d="M300 176Q346 182 360 208L300 210Z"/>
+  <path class="r" d="M160 216L122 318H178L248 216Z"/>
+  <circle class="w" cx="150" cy="200" r="11"/><circle class="w" cx="190" cy="200" r="11"/><circle class="w" cx="230" cy="200" r="11"/><circle class="w" cx="270" cy="200" r="11"/>`},
+ {id:"boat",name:"Кораблик",intro:"Кораблик! Розфарбуй кораблик",done:"Кораблик пливе: ту-ту!",anim:"swim",svg:`
+  <path class="r" d="M228 62L290 90L228 118Z"/>
+  <rect class="r" x="176" y="134" width="44" height="64" rx="6"/>
+  <rect class="r" x="122" y="190" width="156" height="66" rx="12"/>
+  <path class="r" d="M52 250H348L304 324H96Z"/>
+  <path class="r" d="M14 322Q54 302 94 322T174 322T254 322T334 322T394 322V392H14Z"/>
+  <path class="ln" d="M226 62V134"/>
+  <circle class="w" cx="160" cy="222" r="14"/><circle class="w" cx="240" cy="222" r="14"/>`},
+ {id:"star",name:"Зірочка",intro:"Зірочка! Розфарбуй зірочку",done:"Зірочка сяє!",anim:"glow",svg:`
+  <polygon class="r" points="${star(76,76,46,20,5)}"/><polygon class="r" points="${star(334,330,42,18,5)}"/>
+  <polygon class="r" points="${star(200,208,168,74,5)}"/>
+  <circle class="k" cx="176" cy="202" r="9"/><circle class="k" cx="224" cy="202" r="9"/><path class="ln" d="M180 230q20 16 40 0"/>`},
+ {id:"moon",name:"Місяць",intro:"Місяць! Розфарбуй місяць",done:"Місяць каже: на добраніч!",anim:"wiggle",svg:`
+  <polygon class="r" points="${star(320,80,40,17,5)}"/><polygon class="r" points="${star(340,210,30,13,5)}"/>
+  <path class="r" d="M193 40A160 160 0 1 0 334 269A135 135 0 0 1 193 40Z"/>
+  <path class="r" d="${cloud(250,350)}"/>
+  <circle class="k" cx="112" cy="190" r="9"/><path class="ln" d="M100 240q22 14 40 -4"/>`},
+ {id:"rocket",name:"Ракета",intro:"Ракета! Розфарбуй ракету",done:"Ракета летить до зірок!",anim:"fly",svg:`
+  <path class="r" d="M164 300Q200 396 236 300Z"/>
+  <path class="r" d="M146 226L92 312L150 300Z"/><path class="r" d="M254 226L308 312L250 300Z"/>
+  <path class="r" d="M200 36Q272 110 260 304H140Q128 110 200 36Z"/>
+  <path class="r" d="M200 36Q246 80 256 128H144Q154 80 200 36Z"/>
+  <circle class="r" cx="200" cy="200" r="34"/>`}
+];
+/* Розділи: щоб додати новий, допишіть рядок сюди й картинки в PICS */
+const SECTIONS=[
+ {id:"kids",name:"Діти",bg:"#ffe1ec",pics:["boy","girl","ball","house"]},
+ {id:"animals",name:"Тварини",bg:"#e3f6d8",pics:["cat","dog","fish","bfly"]},
+ {id:"tech",name:"Техніка",bg:"#dcecff",pics:["car","plane","boat"]},
+ {id:"stars",name:"Зірки",bg:"#e6e0ff",pics:["star","moon","rocket","sun"]}
 ];
 const picSVG=(p,fills=[])=>{let i=0;const s=p.svg.replace(/class="r"/g,()=>{const f=fills[i++];return f?`class="r" style="fill:${f}"`:'class="r"'});
   return `<svg class="pic" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">${s}</svg>`};
@@ -310,20 +391,24 @@ const say=txt=>{if(!S.voice)return;if(REC[txt]&&playRec(txt))return;if(S.vid!=="
 
 /* ---------- навігація ---------- */
 const $=s=>document.querySelector(s);
-let cur=null,color=COLORS[0][0],screen="home";
+let cur=null,color=COLORS[0][0],screen="home",curSec=null;
 const show=id=>{document.querySelectorAll(".screen").forEach(e=>e.classList.toggle("on",e.id===id));screen=id;
   $("#again").classList.remove("on");$("#viewer").classList.remove("on");
-  if(id==="home")renderHome();if(id==="album")renderAlbum();if(id==="draw")sizeCanvas()};
-document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)show(b.dataset.go)});
+  if(id==="home")renderHome();if(id==="section")renderSection();if(id==="album")renderAlbum();if(id==="draw")sizeCanvas()};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)show(b.dataset.go==="back"?(curSec?"section":"home"):b.dataset.go)});
 
 const tileIcon={draw:`<svg viewBox="0 0 100 100"><path d="M18 78c10-26 28-8 40-30s26-16 26-16" fill="none" stroke="#ff3b30" stroke-width="9" stroke-linecap="round"/><path d="M14 40c14-8 20 6 34-4" fill="none" stroke="#007aff" stroke-width="9" stroke-linecap="round"/><rect x="58" y="10" width="14" height="48" rx="6" transform="rotate(35 65 34)" fill="#ffd60a" stroke="#2b2b3a" stroke-width="4"/></svg>`,
  album:`<svg viewBox="0 0 100 100"><rect x="16" y="20" width="56" height="56" rx="8" fill="#5ac8fa" stroke="#2b2b3a" stroke-width="4" transform="rotate(-8 44 48)"/><rect x="30" y="28" width="56" height="56" rx="8" fill="#fff" stroke="#2b2b3a" stroke-width="4" transform="rotate(6 58 56)"/><circle cx="58" cy="54" r="14" fill="#ff6fae" stroke="#2b2b3a" stroke-width="4"/></svg>`};
 function renderHome(){
-  $("#tiles").innerHTML=PICS.map(p=>`<button class="tile${doneSet[p.id]?" done":""}" data-pic="${p.id}" aria-label="${p.name}">${picSVG(p,progress[p.id])}</button>`).join("")+
+  $("#tiles").innerHTML=SECTIONS.map(sec=>`<button class="tile sec" style="background:${sec.bg}" data-sec="${sec.id}" aria-label="${sec.name}"><span class="pv">${sec.pics.slice(0,4).map(id=>picSVG(PICS.find(p=>p.id===id),progress[id])).join("")}</span><b>${sec.name}</b></button>`).join("")+
    `<button class="tile special" data-mode="draw" aria-label="Малювання">${tileIcon.draw}</button><button class="tile special" data-mode="album" aria-label="Альбом">${tileIcon.album}</button>`;
 }
+function renderSection(){const sec=SECTIONS.find(x=>x.id===curSec);if(!sec)return;$("#secTitle").textContent=sec.name;$("#section").style.background=sec.bg;
+  $("#secGrid").innerHTML=sec.pics.map(id=>PICS.find(p=>p.id===id)).filter(Boolean).map(p=>`<button class="tile${doneSet[p.id]?" done":""}" data-pic="${p.id}" aria-label="${p.name}">${picSVG(p,progress[p.id])}</button>`).join("")}
 $("#tiles").addEventListener("click",e=>{const t=e.target.closest(".tile");if(!t)return;audio();
-  if(t.dataset.pic)openPic(t.dataset.pic);else if(t.dataset.mode==="draw"){show("draw");say("Малюй пальчиком!")}else{show("album")}});
+  if(t.dataset.sec){curSec=t.dataset.sec;show("section");say(SECTIONS.find(x=>x.id===curSec).name)}
+  else if(t.dataset.mode==="draw"){curSec=null;show("draw");say("Малюй пальчиком!")}else{show("album")}});
+$("#secGrid").addEventListener("click",e=>{const t=e.target.closest(".tile");if(t){audio();openPic(t.dataset.pic)}});
 
 /* ---------- палітра ---------- */
 document.querySelectorAll("[data-pal]").forEach(p=>{p.innerHTML=COLORS.map(([c,n])=>`<button class="drop${c===color?" sel":""}" style="--c:${c}" data-c="${c}" aria-label="${n}"></button>`).join("");
@@ -351,7 +436,7 @@ function celebrate(){fanfare();setTimeout(()=>say(cur.done),700);
 function confetti(){const box=$("#party");box.innerHTML="";for(let i=0;i<70;i++){const c=document.createElement("i");c.className="cf";
   c.style.cssText=`left:${Math.random()*100}vw;background:${COLORS[i%COLORS.length][0]};--dx:${(Math.random()*30-15)}vw;--r:${Math.random()*900-450}deg;animation-duration:${1.8+Math.random()*1.8}s;animation-delay:${Math.random()*.5}s`;box.appendChild(c)}
   setTimeout(()=>box.innerHTML="",4500)}
-$("#btnMore").onclick=()=>show("home");
+$("#btnMore").onclick=()=>show(curSec?"section":"home");
 $("#btnRepeat").onclick=()=>{resetPic();$("#again").classList.remove("on")};
 function resetPic(){if(!cur)return;delete progress[cur.id];LS.set("progress",progress);openPic(cur.id)}
 
@@ -406,7 +491,7 @@ $("#pFull").onclick=()=>{const d=document.documentElement;try{(d.requestFullscre
 $("#pClose").onclick=()=>{$("#parent").classList.remove("on");if($("#sleep").classList.contains("on")){$("#sleep").classList.remove("on");startTimer()}};
 
 /* ---------- запис голосу ---------- */
-const PHRASES=[...COLORS.map(c=>c[1]),...PICS.map(p=>p.intro),...PICS.map(p=>p.done),...PICS.map(p=>p.name),"Малюй пальчиком!","Гарний малюнок! Він уже в альбомі","Час відпочити! Па-па!"];
+const PHRASES=[...COLORS.map(c=>c[1]),...PICS.map(p=>p.intro),...PICS.map(p=>p.done),...PICS.map(p=>p.name),...SECTIONS.map(x=>x.name),"Малюй пальчиком!","Гарний малюнок! Він уже в альбомі","Час відпочити! Па-па!"];
 window.ROZM_PHRASES=PHRASES;
 let mr=null,mrKey=null,chunks=[];
 function renderRec(){$("#recList").innerHTML=PHRASES.map((t,i)=>`<div class="rrow"><b class="ok">${REC[t]?"✓":""}</b><span>${t}</span>
