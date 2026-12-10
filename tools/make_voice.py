@@ -11,7 +11,7 @@ from xml.sax.saxutils import escape
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PHRASES = json.loads((ROOT / "tools/phrases.json").read_text(encoding="utf-8"))
 OUT = ROOT / "voice"
-REV = "r5"          # змінюйте при перегенерації, щоб планшети не брали старі файли з кешу
+REV = "r6"          # змінюйте при перегенерації, щоб планшети не брали старі файли з кешу
 LEAD_MS = 300       # тиша на початку кожної фрази, мс
 import shutil
 shutil.rmtree(OUT, ignore_errors=True)
@@ -41,6 +41,9 @@ try:
     # Тому даємо їй текст малими літерами й перевіряємо, що жоден символ не губиться.
     def prep(text):
         t = text.lower()
+        for ap in ("ʼ", "’", "'"):  # апостроф: беремо той варіант, який модель знає
+            if ap in t and ap not in idmap:
+                t = t.replace(ap, next((a for a in ("ʼ", "’", "'") if a in idmap), ""))
         lost = sorted({c for c in t if c not in idmap and c != " "}) if conf.get("phoneme_type") == "text" else []
         if lost:
             print("LOST", repr(text), lost)
