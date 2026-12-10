@@ -193,7 +193,7 @@ svg{display:block}
     <div class="row"><span>Альбом</span><button class="btn warn" id="pClear">Очистити альбом</button></div>
     <div class="row"><span>Весь екран</span><button class="btn" id="pFull">Розгорнути</button></div>
     <button class="btn main" id="pClose">Готово, повернутися</button>
-    <p style="margin:10px 0 0;font-size:13px;text-align:center">Версія 4</p>
+    <p style="margin:10px 0 0;font-size:13px;text-align:center">Версія 5</p>
   </div>
 </div>
 
@@ -299,7 +299,7 @@ const playRec=txt=>{try{if(synth)synth.cancel();if(curAudio)curAudio.pause();cur
 /* нейронні голоси (voice/index.json генерує GitHub Actions) */
 let VOX={phrases:[],voices:[]};const BUF={};
 fetch("voice/index.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.voices){VOX=j;if(!S.vid&&j.voices[0])S.vid=j.voices[0].id;warmVoice()}}).catch(()=>{});
-const vurl=txt=>{const i=VOX.phrases.indexOf(txt);return i<0||!VOX.voices.some(v=>v.id===S.vid)?null:`voice/${S.vid}/${i}.mp3`};
+const vurl=txt=>{const i=VOX.phrases.indexOf(txt);return i<0||!VOX.voices.some(v=>v.id===S.vid)?null:`voice/${S.vid}/${i}${VOX.rev?"-"+VOX.rev:""}.mp3`};
 const warmVoice=()=>{VOX.phrases.forEach(t=>{const u=vurl(t);u&&fetch(u).catch(()=>{})})};
 const getBuf=u=>BUF[u]||(BUF[u]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(e=>{delete BUF[u];throw e}));
 let vSrc=null;

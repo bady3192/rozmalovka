@@ -11,11 +11,17 @@ from xml.sax.saxutils import escape
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PHRASES = json.loads((ROOT / "tools/phrases.json").read_text(encoding="utf-8"))
 OUT = ROOT / "voice"
+REV = "r2"          # змінюйте при перегенерації, щоб планшети не брали старі файли з кешу
+LEAD_MS = 350       # тиша на початку кожної фрази, мс
+import shutil
+shutil.rmtree(OUT, ignore_errors=True)
 OUT.mkdir(exist_ok=True)
 voices = []
 
 def to_mp3(wav, mp3):
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-af", "silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse",
+    # Початок не обрізаємо: планшет «прокидається» ~0,2–0,3 с і ковтає перші звуки,
+    # тому додаємо тишу на початку. Обрізаємо лише тишу в кінці.
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-af", f"areverse,silenceremove=start_periods=1:start_threshold=-60dB,areverse,adelay={LEAD_MS}:all=1,apad=pad_dur=0.1",
                     "-ac", "1", "-ar", "24000", "-b:a", "48k", str(mp3)], check=True)
 
 # ---- Piper ----
@@ -37,7 +43,7 @@ try:
             wav = pathlib.Path("/tmp/p.wav")
             with wave.open(str(wav), "wb") as w:
                 voice.synthesize_wav(text, w, syn_config=SynthesisConfig(speaker_id=sid, length_scale=1.15))
-            to_mp3(wav, d / f"{i}.mp3")
+            to_mp3(wav, d / f"{i}-{REV}.mp3")
         voices.append({"id": vid, "name": NAMES.get(name, name)})
         print("piper", name, "ok")
 except Exception as e:  # не зупиняємо всю генерацію
@@ -57,11 +63,13 @@ if key and region:
                 req = urllib.request.Request(f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1", data=ssml.encode(),
                     headers={"Ocp-Apim-Subscription-Key": key, "Content-Type": "application/ssml+xml",
                              "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3", "User-Agent": "rozmalovka"})
-                (d / f"{i}.mp3").write_bytes(urllib.request.urlopen(req).read())
+                raw = pathlib.Path("/tmp/a.mp3")
+                raw.write_bytes(urllib.request.urlopen(req).read())
+                to_mp3(raw, d / f"{i}-{REV}.mp3")
             voices.insert(0, {"id": vid, "name": nice})
             print("azure", nice, "ok")
         except Exception as e:
             print("Azure failed:", e)
 
-(OUT / "index.json").write_text(json.dumps({"phrases": PHRASES, "voices": voices}, ensure_ascii=False, indent=1), encoding="utf-8")
+(OUT / "index.json").write_text(json.dumps({"rev": REV, "phrases": PHRASES, "voices": voices}, ensure_ascii=False, indent=1), encoding="utf-8")
 print("voices:", [v["id"] for v in voices])
