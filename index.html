@@ -118,8 +118,16 @@ svg{display:block}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button,.btn{min-height:44px;padding:8px 16px;border-radius:14px;background:#eef3f8;font-weight:600;font-size:16px}
 .seg button[aria-pressed=true]{background:#1d5fa8;color:#fff}
+.btn:disabled{opacity:.35}
 .btn.warn{background:#ffe3e3;color:#a11}
 .btn.main{background:#1d5fa8;color:#fff;width:100%;margin-top:14px}
+#recorder{position:fixed;inset:0;background:#0007;display:none;place-items:center;z-index:70;padding:16px}
+#recorder.on{display:grid}
+.rrow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #eee}
+.rrow span{flex:1;font-weight:600}
+.rrow .btn{padding:8px 12px}
+.rrow .btn.rec{background:#ffe3e3;color:#a11}.rrow .btn.on{background:#ff3b30;color:#fff}
+.rrow .ok{color:#34a853;font-size:20px;width:22px;text-align:center}
 /* сон */
 #sleep{position:fixed;inset:0;z-index:40;background:#1b2a52;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
 #sleep.on{display:flex}
@@ -178,11 +186,21 @@ svg{display:block}
     <p id="voiceNote">Налаштування зберігаються на цьому пристрої.</p>
     <div class="row"><span>Голос</span><div class="seg" data-set="voice"><button data-v="1">Увімк.</button><button data-v="0">Вимк.</button></div></div>
     <div class="row"><span>Звуки</span><div class="seg" data-set="sound"><button data-v="1">Увімк.</button><button data-v="0">Вимк.</button></div></div>
+    <div class="row"><span>Мій голос</span><button class="btn" id="pRec">Записати фрази</button></div>
     <div class="row"><span>Таймер</span><div class="seg" data-set="timer"><button data-v="0">Без</button><button data-v="10">10 хв</button><button data-v="15">15 хв</button><button data-v="20">20 хв</button></div></div>
     <div class="row"><span>Поточний малюнок</span><button class="btn" id="pReset">Почати заново</button></div>
     <div class="row"><span>Альбом</span><button class="btn warn" id="pClear">Очистити альбом</button></div>
     <div class="row"><span>Весь екран</span><button class="btn" id="pFull">Розгорнути</button></div>
     <button class="btn main" id="pClose">Готово, повернутися</button>
+  </div>
+</div>
+
+<div id="recorder" role="dialog" aria-label="Запис голосу">
+  <div class="panel">
+    <h3>Запис вашого голосу</h3>
+    <p id="recNote">Натисніть «Запис», скажіть фразу і натисніть «Стоп». Записані фрази звучать замість синтезатора. Записи зберігаються тільки на цьому планшеті.</p>
+    <div id="recList"></div>
+    <button class="btn main" id="recClose">Готово</button>
   </div>
 </div>
 
@@ -269,7 +287,14 @@ const fanfare=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.13,.3,"tr
 const synth=window.speechSynthesis;let ukVoice=null,voicesKnown=false;
 const pickVoice=()=>{if(!synth)return;const vs=synth.getVoices();if(vs.length){voicesKnown=true;ukVoice=vs.find(v=>/^uk/i.test(v.lang))||null}};
 if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
-const say=txt=>{if(!S.voice||!synth)return;if(voicesKnown&&!ukVoice)return;try{synth.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang="uk-UA";if(ukVoice)u.voice=ukVoice;u.rate=.9;u.pitch=1.15;synth.speak(u)}catch(e){}};
+/* записаний голос батьків (IndexedDB) */
+const REC={};let curAudio=null;
+const idb=()=>new Promise((ok,no)=>{try{const r=indexedDB.open("rozm",1);r.onupgradeneeded=()=>r.result.createObjectStore("voice");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});
+const idbDo=(mode,fn)=>idb().then(db=>new Promise((ok,no)=>{const tx=db.transaction("voice",mode),st=tx.objectStore("voice");const r=fn(st);tx.oncomplete=()=>ok(r&&r.result);tx.onerror=()=>no(tx.error)}));
+const loadRec=()=>idbDo("readonly",st=>{const r=st.openCursor();r.onsuccess=()=>{const c=r.result;if(c){REC[c.key]=URL.createObjectURL(c.value);c.continue()}};return null}).catch(()=>{});
+loadRec();
+const playRec=txt=>{try{if(synth)synth.cancel();if(curAudio)curAudio.pause();curAudio=new Audio(REC[txt]);curAudio.play().catch(()=>{});return true}catch(e){return false}};
+const say=txt=>{if(!S.voice)return;if(REC[txt]&&playRec(txt))return;if(!synth)return;if(curAudio)curAudio.pause();if(voicesKnown&&!ukVoice)return;try{synth.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang="uk-UA";if(ukVoice)u.voice=ukVoice;u.rate=.9;u.pitch=1.15;synth.speak(u)}catch(e){}};
 
 /* ---------- навігація ---------- */
 const $=s=>document.querySelector(s);
@@ -357,7 +382,7 @@ lock.addEventListener("contextmenu",e=>e.preventDefault());
 function syncSeg(){document.querySelectorAll("[data-set]").forEach(s=>s.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.v===+S[s.dataset.set]))))}
 function openParent(){syncSeg();$("#pReset").textContent=screen==="draw"?"Очистити полотно":"Почати заново";
   $("#pReset").disabled=!(screen==="paint"||screen==="draw");$("#pClear").textContent="Очистити альбом";
-  $("#voiceNote").textContent=!synth?"Цей браузер не вміє говорити, голос вимкнено.":(voicesKnown&&!ukVoice)?"Українського голосу на пристрої не знайдено. Його можна додати в налаштуваннях мовлення (Text-to-Speech) планшета.":"Налаштування зберігаються на цьому пристрої.";
+  $("#voiceNote").textContent=!synth?"Цей браузер не вміє говорити, голос вимкнено.":(voicesKnown&&!ukVoice)?"Українського голосу на пристрої не знайдено. Його можна додати в налаштуваннях мовлення (Text-to-Speech) планшета.":"Налаштування зберігаються на цьому пристрої. Щоб звучав ваш голос, натисніть «Записати фрази».";
   $("#parent").classList.add("on")}
 document.querySelectorAll("[data-set]").forEach(s=>s.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[s.dataset.set]=+b.dataset.v;LS.set("settings",S);syncSeg();if(s.dataset.set==="timer")startTimer()}));
 $("#pReset").onclick=()=>{if(screen==="paint")resetPic();if(screen==="draw")clearCanvas();$("#parent").classList.remove("on")};
@@ -365,6 +390,29 @@ $("#pClear").onclick=function(){if(this.textContent!=="Точно? Натисн�
   album=[];doneSet={};LS.set("album",album);LS.set("done",doneSet);this.textContent="Альбом очищено";if(screen==="album")renderAlbum()};
 $("#pFull").onclick=()=>{const d=document.documentElement;try{(d.requestFullscreen||d.webkitRequestFullscreen).call(d)}catch(e){}};
 $("#pClose").onclick=()=>{$("#parent").classList.remove("on");if($("#sleep").classList.contains("on")){$("#sleep").classList.remove("on");startTimer()}};
+
+/* ---------- запис голосу ---------- */
+const PHRASES=[...COLORS.map(c=>c[1]),...PICS.map(p=>p.intro),...PICS.map(p=>p.done),...PICS.map(p=>p.name),"Малюй пальчиком!","Гарний малюнок! Він уже в альбомі","Час відпочити! Па-па!"];
+let mr=null,mrKey=null,chunks=[];
+function renderRec(){$("#recList").innerHTML=PHRASES.map((t,i)=>`<div class="rrow"><b class="ok">${REC[t]?"✓":""}</b><span>${t}</span>
+  <button class="btn rec${mrKey===t?" on":""}" data-rec="${i}">${mrKey===t?"Стоп":"Запис"}</button>
+  <button class="btn" data-play="${i}" ${REC[t]?"":"disabled"}>▶</button><button class="btn" data-del="${i}" ${REC[t]?"":"disabled"}>✕</button></div>`).join("")}
+$("#pRec").onclick=()=>{$("#parent").classList.remove("on");renderRec();$("#recorder").classList.add("on");
+  if(!navigator.mediaDevices||!window.MediaRecorder)$("#recNote").textContent="Цей браузер не дозволяє записувати звук. Відкрийте додаток за адресою GitHub Pages у Safari або Chrome."};
+$("#recClose").onclick=()=>{if(mr&&mr.state!=="inactive")mr.stop();$("#recorder").classList.remove("on")};
+$("#recList").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.play){const t=PHRASES[+b.dataset.play];playRec(t);return}
+  if(b.dataset.del){const t=PHRASES[+b.dataset.del];await idbDo("readwrite",st=>st.delete(t)).catch(()=>{});URL.revokeObjectURL(REC[t]);delete REC[t];renderRec();return}
+  const t=PHRASES[+b.dataset.rec];
+  if(mr&&mr.state==="recording"){const same=mrKey===t;mr.stop();if(same)return}
+  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];mrKey=t;
+    mr=new MediaRecorder(stream);mr.ondataavailable=ev=>ev.data.size&&chunks.push(ev.data);
+    const key=t,my=chunks,rec=mr;
+    mr.onstop=async()=>{stream.getTracks().forEach(x=>x.stop());if(mrKey===key)mrKey=null;
+      const blob=new Blob(my,{type:rec.mimeType||"audio/mp4"});
+      if(blob.size>1000){await idbDo("readwrite",st=>st.put(blob,key)).catch(()=>{});if(REC[key])URL.revokeObjectURL(REC[key]);REC[key]=URL.createObjectURL(blob);playRec(key)}
+      renderRec()};
+    mr.start();renderRec()}catch(err){mrKey=null;$("#recNote").textContent="Немає доступу до мікрофона. Дозвольте мікрофон для цього сайту в налаштуваннях браузера.";renderRec()}});
 
 /* ---------- таймер сесії ---------- */
 let sessT=null;
