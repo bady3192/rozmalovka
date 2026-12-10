@@ -186,6 +186,7 @@ svg{display:block}
     <p id="voiceNote">Налаштування зберігаються на цьому пристрої.</p>
     <div class="row"><span>Голос</span><div class="seg" data-set="voice"><button data-v="1">Увімк.</button><button data-v="0">Вимк.</button></div></div>
     <div class="row"><span>Звуки</span><div class="seg" data-set="sound"><button data-v="1">Увімк.</button><button data-v="0">Вимк.</button></div></div>
+    <div class="row"><span>Диктор</span><div class="seg" id="vidSeg"></div></div>
     <div class="row"><span>Мій голос</span><button class="btn" id="pRec">Записати фрази</button></div>
     <div class="row"><span>Таймер</span><div class="seg" data-set="timer"><button data-v="0">Без</button><button data-v="10">10 хв</button><button data-v="15">15 хв</button><button data-v="20">20 хв</button></div></div>
     <div class="row"><span>Поточний малюнок</span><button class="btn" id="pReset">Почати заново</button></div>
@@ -294,7 +295,17 @@ const idbDo=(mode,fn)=>idb().then(db=>new Promise((ok,no)=>{const tx=db.transact
 const loadRec=()=>idbDo("readonly",st=>{const r=st.openCursor();r.onsuccess=()=>{const c=r.result;if(c){REC[c.key]=URL.createObjectURL(c.value);c.continue()}};return null}).catch(()=>{});
 loadRec();
 const playRec=txt=>{try{if(synth)synth.cancel();if(curAudio)curAudio.pause();curAudio=new Audio(REC[txt]);curAudio.play().catch(()=>{});return true}catch(e){return false}};
-const say=txt=>{if(!S.voice)return;if(REC[txt]&&playRec(txt))return;if(!synth)return;if(curAudio)curAudio.pause();if(voicesKnown&&!ukVoice)return;try{synth.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang="uk-UA";if(ukVoice)u.voice=ukVoice;u.rate=.9;u.pitch=1.15;synth.speak(u)}catch(e){}};
+/* нейронні голоси (voice/index.json генерує GitHub Actions) */
+let VOX={phrases:[],voices:[]};const BUF={};
+fetch("voice/index.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.voices){VOX=j;if(!S.vid&&j.voices[0])S.vid=j.voices[0].id;warmVoice()}}).catch(()=>{});
+const vurl=txt=>{const i=VOX.phrases.indexOf(txt);return i<0||!VOX.voices.some(v=>v.id===S.vid)?null:`voice/${S.vid}/${i}.mp3`};
+const warmVoice=()=>{VOX.phrases.forEach(t=>{const u=vurl(t);u&&fetch(u).catch(()=>{})})};
+const getBuf=u=>BUF[u]||(BUF[u]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).catch(e=>{delete BUF[u];throw e}));
+let vSrc=null;
+const playVox=txt=>{const u=vurl(txt);if(!u)return false;const a=audio()||(()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();return ac}catch(e){return null}})();if(!a)return false;
+  if(synth)synth.cancel();if(curAudio)curAudio.pause();
+  getBuf(u).then(buf=>{try{vSrc&&vSrc.stop()}catch(e){}vSrc=a.createBufferSource();vSrc.buffer=buf;const g=a.createGain();g.gain.value=1.4;vSrc.connect(g).connect(a.destination);vSrc.start()}).catch(()=>{});return true};
+const say=txt=>{if(!S.voice)return;if(REC[txt]&&playRec(txt))return;if(S.vid!=="tts"&&playVox(txt))return;if(!synth)return;if(curAudio)curAudio.pause();if(voicesKnown&&!ukVoice)return;try{synth.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang="uk-UA";if(ukVoice)u.voice=ukVoice;u.rate=.9;u.pitch=1.15;synth.speak(u)}catch(e){}};
 
 /* ---------- навігація ---------- */
 const $=s=>document.querySelector(s);
@@ -380,7 +391,9 @@ const holdEnd=()=>{clearTimeout(holdT);lock.classList.remove("hold")};
 lock.addEventListener("pointerdown",holdStart);["pointerup","pointerleave","pointercancel"].forEach(t=>lock.addEventListener(t,holdEnd));
 lock.addEventListener("contextmenu",e=>e.preventDefault());
 function syncSeg(){document.querySelectorAll("[data-set]").forEach(s=>s.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.v===+S[s.dataset.set]))))}
-function openParent(){syncSeg();$("#pReset").textContent=screen==="draw"?"Очистити полотно":"Почати заново";
+function renderVid(){$("#vidSeg").innerHTML=[...VOX.voices,{id:"tts",name:"Голос планшета"}].map(v=>`<button data-vid="${v.id}" aria-pressed="${String(S.vid===v.id||(!S.vid&&v.id==="tts"))}">${v.name}</button>`).join("")}
+$("#vidSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.vid=b.dataset.vid;LS.set("settings",S);renderVid();warmVoice();say(COLORS[0][1])});
+function openParent(){syncSeg();renderVid();$("#pReset").textContent=screen==="draw"?"Очистити полотно":"Почати заново";
   $("#pReset").disabled=!(screen==="paint"||screen==="draw");$("#pClear").textContent="Очистити альбом";
   $("#voiceNote").textContent=!synth?"Цей браузер не вміє говорити, голос вимкнено.":(voicesKnown&&!ukVoice)?"Українського голосу на пристрої не знайдено. Його можна додати в налаштуваннях мовлення (Text-to-Speech) планшета.":"Налаштування зберігаються на цьому пристрої. Щоб звучав ваш голос, натисніть «Записати фрази».";
   $("#parent").classList.add("on")}
@@ -393,6 +406,7 @@ $("#pClose").onclick=()=>{$("#parent").classList.remove("on");if($("#sleep").cla
 
 /* ---------- запис голосу ---------- */
 const PHRASES=[...COLORS.map(c=>c[1]),...PICS.map(p=>p.intro),...PICS.map(p=>p.done),...PICS.map(p=>p.name),"Малюй пальчиком!","Гарний малюнок! Він уже в альбомі","Час відпочити! Па-па!"];
+window.ROZM_PHRASES=PHRASES;
 let mr=null,mrKey=null,chunks=[];
 function renderRec(){$("#recList").innerHTML=PHRASES.map((t,i)=>`<div class="rrow"><b class="ok">${REC[t]?"✓":""}</b><span>${t}</span>
   <button class="btn rec${mrKey===t?" on":""}" data-rec="${i}">${mrKey===t?"Стоп":"Запис"}</button>
