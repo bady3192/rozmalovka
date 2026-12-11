@@ -1,8 +1,9 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><style>
-body{margin:0;font:12px sans-serif;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:4px;background:#eee}
+body{margin:0;font:12px sans-serif;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:4px;background:#eee}
 div{background:#fff;text-align:center}svg{width:100%;height:auto}
 .r{fill:#fff;stroke:#2b2b3a;stroke-width:7;stroke-linejoin:round}.ln{fill:none;stroke:#2b2b3a;stroke-width:6;stroke-linecap:round}.k{fill:#2b2b3a}.w{fill:#fff;stroke:#2b2b3a;stroke-width:5}
 </style></head><body><script src="../pics.js"></script><script>
-const from=+(location.hash.slice(1)||0);
-document.body.innerHTML=PICS.slice(from,from+28).map(p=>`<div><svg viewBox="0 0 400 400">${p.svg}</svg>${p.id}</div>`).join("");
+const h=location.hash.slice(1),sec=SECTIONS.find(x=>x.id===h),from=+h||0;
+const list=sec?sec.pics.map(id=>PICS.find(p=>p.id===id)):PICS.slice(from,from+28);
+document.body.innerHTML=list.map(p=>`<div><svg viewBox="0 0 400 400">${p.svg}</svg>${p.id}</div>`).join("");
 </script></body></html>
