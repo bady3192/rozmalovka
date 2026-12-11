@@ -1,9 +1,16 @@
 // Офлайн-кеш. Змініть VERSION після кожного оновлення файлів.
-const VERSION = "rozm-v9";
-const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "voice/index.json"];
+const VERSION = "rozm-v10";
+const CORE = ["./", "index.html", "manifest.webmanifest", "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-192.png", "icons/icon-maskable-512.png", "voice/index.json"];
 // cache:"reload" — беремо свіжі файли з мережі, а не з HTTP-кешу браузера
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => Promise.all(CORE.map(f => fetch(new Request(f, { cache: "reload" })).then(r => r.ok && c.put(f, r)).catch(() => {})))));
+  // Кешуємо все потрібне для роботи без інтернету, разом з озвученням усіх дикторів.
+  const get = (c, f) => fetch(new Request(f, { cache: "reload" })).then(r => r.ok && c.put(f, r)).catch(() => {});
+  e.waitUntil(caches.open(VERSION).then(c => Promise.all(CORE.map(f => get(c, f)))
+    .then(() => fetch("voice/index.json", { cache: "reload" }).then(r => r.json()).then(v => {
+      const sfx = v.rev ? "-" + v.rev : "";
+      const files = v.voices.flatMap(x => v.phrases.map((_, i) => `voice/${x.id}/${i}${sfx}.mp3`));
+      return Promise.all(files.map(f => get(c, f)));
+    }).catch(() => {}))));
   self.skipWaiting();
 });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

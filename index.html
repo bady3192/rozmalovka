@@ -207,9 +207,11 @@ svg{display:block}
     <div class="row"><span>Таймер</span><div class="seg" data-set="timer"><button data-v="0">Без</button><button data-v="10">10 хв</button><button data-v="15">15 хв</button><button data-v="20">20 хв</button></div></div>
     <div class="row"><span>Поточний малюнок</span><button class="btn" id="pReset">Почати заново</button></div>
     <div class="row"><span>Альбом</span><button class="btn warn" id="pClear">Очистити альбом</button></div>
+    <div class="row" id="instRow"><span>Встановити на екран</span><button class="btn" id="pInstall">Встановити</button></div>
+    <p id="instHint" style="display:none;margin:0 0 10px"></p>
     <div class="row"><span>Весь екран</span><button class="btn" id="pFull">Розгорнути</button></div>
     <button class="btn main" id="pClose">Готово, повернутися</button>
-    <p style="margin:10px 0 0;font-size:13px;text-align:center">Версія 9</p>
+    <p style="margin:10px 0 0;font-size:13px;text-align:center">Версія 10</p>
   </div>
 </div>
 
@@ -479,7 +481,7 @@ lock.addEventListener("contextmenu",e=>e.preventDefault());
 function syncSeg(){document.querySelectorAll("[data-set]").forEach(s=>s.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.v===+S[s.dataset.set]))))}
 function renderVid(){$("#vidSeg").innerHTML=[...VOX.voices,{id:"tts",name:"Голос планшета"}].map(v=>`<button data-vid="${v.id}" aria-pressed="${String(S.vid===v.id||(!S.vid&&v.id==="tts"))}">${v.name}</button>`).join("")}
 $("#vidSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.vid=b.dataset.vid;LS.set("settings",S);renderVid();warmVoice();say(COLORS[0][1])});
-function openParent(){syncSeg();renderVid();$("#pReset").textContent=screen==="draw"?"Очистити полотно":"Почати заново";
+function openParent(){syncSeg();renderVid();syncInstall();$("#pReset").textContent=screen==="draw"?"Очистити полотно":"Почати заново";
   $("#pReset").disabled=!(screen==="paint"||screen==="draw");$("#pClear").textContent="Очистити альбом";
   $("#voiceNote").textContent=!synth?"Цей браузер не вміє говорити, голос вимкнено.":(voicesKnown&&!ukVoice)?"Українського голосу на пристрої не знайдено. Його можна додати в налаштуваннях мовлення (Text-to-Speech) планшета.":"Налаштування зберігаються на цьому пристрої. Щоб звучав ваш голос, натисніть «Записати фрази».";
   $("#parent").classList.add("on")}
@@ -518,6 +520,19 @@ $("#recList").addEventListener("click",async e=>{const b=e.target.closest("butto
 let sessT=null;
 function startTimer(){clearTimeout(sessT);if(!S.timer)return;sessT=setTimeout(()=>{$("#sleep").classList.add("on");$("#again").classList.remove("on");tone(523,0,.5,"sine",.15);tone(392,.4,.8,"sine",.15);say("Час відпочити! Па-па!")},S.timer*60000)}
 startTimer();
+
+/* ---------- встановлення (PWA) ---------- */
+let instEvt=null;
+const standalone=()=>matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches||navigator.standalone;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e});
+window.addEventListener("appinstalled",()=>{instEvt=null;syncInstall()});
+function syncInstall(){const row=$("#instRow"),hint=$("#instHint");hint.style.display="none";
+  row.style.display=standalone()?"none":""}
+$("#pInstall").onclick=async()=>{const hint=$("#instHint");
+  if(instEvt){instEvt.prompt();try{await instEvt.userChoice}catch(e){}instEvt=null;syncInstall();return}
+  const ios=/iPad|iPhone|Macintosh/.test(navigator.userAgent)&&"ontouchend" in document;
+  hint.textContent=ios?"У Safari натисніть «Поділитися» (квадрат зі стрілкою), потім «На початковий екран».":"Відкрийте меню браузера (⋮) і виберіть «Встановити застосунок» або «Додати на головний екран».";
+  hint.style.display="block"};
 
 /* ---------- системна кнопка «Назад» ---------- */
 /* Тримаємо в історії один «запобіжний» запис. Кнопка «Назад» знімає його,

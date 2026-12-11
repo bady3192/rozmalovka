@@ -1,17 +1,26 @@
 {
+  "id": "./",
   "name": "Весела розмальовка",
   "short_name": "Розмальовка",
+  "description": "Дитяча розмальовка для планшета: торкнись, і картинка зафарбується. Працює без інтернету.",
   "lang": "uk",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
   "orientation": "any",
   "background_color": "#bfe8ff",
   "theme_color": "#5ac8fa",
+  "categories": ["education", "kids", "games"],
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
-    {"src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml"}
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "screenshots": [
+    {"src": "screenshots/wide.png", "sizes": "1080x810", "type": "image/png", "form_factor": "wide", "label": "Розділи розмальовки"},
+    {"src": "screenshots/narrow.png", "sizes": "810x1080", "type": "image/png", "form_factor": "narrow", "label": "Розмальовка на планшеті"}
   ]
 }
