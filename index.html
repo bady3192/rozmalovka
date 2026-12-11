@@ -116,7 +116,7 @@ svg{display:block}
 .tile.sec .pv svg{width:100%;height:100%}
 .tile.sec b{font-size:clamp(18px,2.6vw,28px);color:#1d5fa8;margin-top:4px}
 #section{flex-direction:column;align-items:center;gap:12px;overflow-y:auto}
-#secGrid{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,calc((100vh - 110px)*1.02))}
+#secGrid{grid-template-columns:repeat(auto-fill,minmax(min(29vw,200px),1fr));width:min(100%,1100px)}
 #section h2{margin:6px 0 0;font-size:clamp(26px,4vw,40px);color:#1d5fa8}
 /* панель батьків */
 #parent{position:fixed;inset:0;background:#0007;display:none;place-items:center;z-index:60;padding:16px}
@@ -211,7 +211,7 @@ svg{display:block}
     <p id="instHint" style="display:none;margin:0 0 10px"></p>
     <div class="row"><span>Весь екран</span><button class="btn" id="pFull">Розгорнути</button></div>
     <button class="btn main" id="pClose">Готово, повернутися</button>
-    <p style="margin:10px 0 0;font-size:13px;text-align:center">Версія 10</p>
+    <p style="margin:10px 0 0;font-size:13px;text-align:center">Версія 11</p>
   </div>
 </div>
 
@@ -224,131 +224,12 @@ svg{display:block}
   </div>
 </div>
 
+<script src="pics.js"></script>
 <script>
 {
 /* ---------- дані ---------- */
 const COLORS=[["#ff3b30","Червоний"],["#ff9500","Помаранчевий"],["#ffd60a","Жовтий"],["#34c759","Зелений"],["#5ac8fa","Блакитний"],
   ["#007aff","Синій"],["#af52de","Фіолетовий"],["#ff6fae","Рожевий"],["#a0522d","Коричневий"]];
-const star=(cx,cy,R,r,n)=>{let p=[];for(let i=0;i<n*2;i++){const a=Math.PI*i/n-Math.PI/2,d=i%2?r:R;p.push((cx+d*Math.cos(a)).toFixed(1)+","+(cy+d*Math.sin(a)).toFixed(1))}return p.join(" ")};
-const cloud=(x,y)=>`M${x-60} ${y+20}Q${x-80} ${y-12} ${x-45} ${y-16}Q${x-40} ${y-52} ${x-5} ${y-42}Q${x+22} ${y-66} ${x+46} ${y-34}Q${x+82} ${y-30} ${x+64} ${y+20}Z`;
-const M="translate(400 0) scale(-1 1)";
-const PICS=[
- {id:"cat",name:"Котик",intro:"Котик! Розфарбуй котика",done:"Котик каже: Няв! Няв!",anim:"wiggle",svg:`
-  <path class="r" d="M292 300Q372 292 362 212Q358 184 336 192Q324 198 334 214Q346 268 292 266Z"/>
-  <ellipse class="r" cx="215" cy="292" rx="98" ry="72"/>
-  <ellipse class="r" cx="165" cy="352" rx="34" ry="20"/><ellipse class="r" cx="262" cy="352" rx="34" ry="20"/>
-  <path class="r" d="M116 128L126 46L186 98Z"/><path class="r" d="M214 98L274 46L284 128Z"/>
-  <circle class="r" cx="200" cy="160" r="88"/>
-  <circle class="k" cx="168" cy="148" r="10"/><circle class="k" cx="232" cy="148" r="10"/>
-  <path class="k" d="M189 172h22l-11 12z"/>
-  <path class="ln" d="M200 184q-8 14-22 8M200 184q8 14 22 8M150 178l-46-6M150 190l-44 8M250 178l46-6M250 190l44 8"/>`},
- {id:"fish",name:"Рибка",intro:"Рибка! Розфарбуй рибку",done:"Рибка каже: Буль-буль!",anim:"swim",svg:`
-  <circle class="r" cx="70" cy="100" r="24"/><circle class="r" cx="102" cy="48" r="18"/>
-  <path class="r" d="M282 200L364 124Q346 200 364 276Z"/>
-  <path class="r" d="M140 128Q196 46 262 130Z"/><path class="r" d="M176 272Q210 336 248 270Z"/>
-  <ellipse class="r" cx="190" cy="200" rx="112" ry="82"/>
-  <path class="r" d="M196 120Q224 200 196 280Q238 272 248 200Q238 128 196 120Z"/>
-  <circle class="w" cx="122" cy="184" r="16"/><circle class="k" cx="118" cy="184" r="7"/>
-  <path class="ln" d="M84 218q12 8 24 0"/>`},
- {id:"car",name:"Машинка",intro:"Машинка! Розфарбуй машинку",done:"Машинка каже: Бі-бі!",anim:"drive",svg:`
-  <path class="r" d="M114 196L150 112H262L304 196Z"/>
-  <path class="r" d="M150 190L172 132H203V190Z"/><path class="r" d="M220 190V132H250L276 190Z"/>
-  <rect class="r" x="46" y="186" width="316" height="92" rx="30"/>
-  <circle class="r" cx="122" cy="280" r="44"/><circle class="r" cx="290" cy="280" r="44"/>
-  <circle class="w" cx="122" cy="280" r="14"/><circle class="w" cx="290" cy="280" r="14"/>
-  <circle class="w" cx="338" cy="216" r="12" style="fill:#ffd60a"/>
-  <path class="ln" d="M210 198V262M230 220h14"/>`},
- {id:"house",name:"Будиночок",intro:"Будиночок! Розфарбуй будиночок",done:"Тук-тук! Хто в будиночку живе?",anim:"bounce",svg:`
-  <rect class="r" x="252" y="70" width="42" height="90"/>
-  <path class="r" d="M56 204L200 74L344 204Z"/>
-  <rect class="r" x="88" y="198" width="224" height="164"/>
-  <rect class="r" x="108" y="228" width="58" height="56" rx="8"/><rect class="r" x="236" y="228" width="58" height="56" rx="8"/>
-  <rect class="r" x="172" y="268" width="58" height="94" rx="12"/>
-  <path class="r" d="M14 362Q200 338 386 362V394H14Z"/>
-  <circle class="k" cx="218" cy="318" r="6"/>`},
- {id:"sun",name:"Сонечко",intro:"Сонечко! Розфарбуй сонечко",done:"Сонечко світить і усміхається!",anim:"glow",svg:`
-  <polygon class="r" points="${star(200,170,158,102,12)}"/>
-  <circle class="r" cx="200" cy="170" r="92"/>
-  <path class="r" d="${cloud(100,340)}"/><path class="r" d="${cloud(304,352)}"/>
-  <circle class="k" cx="168" cy="152" r="11"/><circle class="k" cx="232" cy="152" r="11"/>
-  <path class="ln" d="M160 194q40 36 80 0"/>`},
- {id:"bfly",name:"Метелик",intro:"Метелик! Розфарбуй метелика",done:"Метелик полетів!",anim:"flap",svg:`
-  <path class="r" d="M194 190C120 50 30 84 56 162C68 204 140 212 194 202Z"/>
-  <path class="r" d="M194 190C120 50 30 84 56 162C68 204 140 212 194 202Z" transform="${M}"/>
-  <path class="r" d="M194 210C130 212 76 262 106 314C138 350 184 292 196 234Z"/>
-  <path class="r" d="M194 210C130 212 76 262 106 314C138 350 184 292 196 234Z" transform="${M}"/>
-  <circle class="r" cx="112" cy="146" r="26"/><circle class="r" cx="288" cy="146" r="26"/>
-  <circle class="r" cx="138" cy="272" r="18"/><circle class="r" cx="262" cy="272" r="18"/>
-  <ellipse class="r" cx="200" cy="222" rx="17" ry="88"/>
-  <circle class="r" cx="200" cy="118" r="24"/>
-  <path class="ln" d="M192 98Q180 58 156 52M208 98Q220 58 244 52"/>
-  <circle class="k" cx="156" cy="52" r="8"/><circle class="k" cx="244" cy="52" r="8"/>`},
- {id:"boy",name:"Хлопчик",intro:"Хлопчик! Розфарбуй хлопчика",done:"Хлопчик каже: Привіт!",anim:"bounce",svg:`
-  <rect class="r" x="158" y="296" width="38" height="78" rx="14"/><rect class="r" x="204" y="296" width="38" height="78" rx="14"/>
-  <ellipse class="r" cx="122" cy="250" rx="22" ry="56" transform="rotate(28 122 250)"/><ellipse class="r" cx="278" cy="250" rx="22" ry="56" transform="rotate(-28 278 250)"/>
-  <rect class="r" x="136" y="186" width="128" height="124" rx="30"/>
-  <circle class="r" cx="200" cy="122" r="64"/>
-  <path class="r" d="M136 116Q136 50 200 50Q264 50 264 116Q236 88 200 96Q166 86 136 116Z"/>
-  <circle class="k" cx="178" cy="128" r="8"/><circle class="k" cx="222" cy="128" r="8"/><path class="ln" d="M180 152q20 18 40 0"/>`},
- {id:"girl",name:"Дівчинка",intro:"Дівчинка! Розфарбуй дівчинку",done:"Дівчинка каже: Привіт!",anim:"bounce",svg:`
-  <rect class="r" x="166" y="300" width="30" height="76" rx="12"/><rect class="r" x="204" y="300" width="30" height="76" rx="12"/>
-  <ellipse class="r" cx="112" cy="236" rx="22" ry="54" transform="rotate(48 112 236)"/><ellipse class="r" cx="288" cy="236" rx="22" ry="54" transform="rotate(-48 288 236)"/>
-  <path class="r" d="M156 186H244L292 318H108Z"/>
-  <circle class="r" cx="124" cy="112" r="30"/><circle class="r" cx="276" cy="112" r="30"/>
-  <circle class="r" cx="200" cy="120" r="64"/>
-  <path class="r" d="M136 114Q136 48 200 48Q264 48 264 114Q240 80 200 84Q160 80 136 114Z"/>
-  <circle class="k" cx="178" cy="126" r="8"/><circle class="k" cx="222" cy="126" r="8"/><path class="ln" d="M180 150q20 18 40 0"/>`},
- {id:"ball",name:"Мʼячик",intro:"Мʼячик! Розфарбуй мʼячик",done:"Мʼячик стрибає: стриб-скок!",anim:"bounce",svg:`
-  <path class="r" d="M200 200L200 58A142 142 0 0 1 342 200Z"/><path class="r" d="M200 200L342 200A142 142 0 0 1 200 342Z"/>
-  <path class="r" d="M200 200L200 342A142 142 0 0 1 58 200Z"/><path class="r" d="M200 200L58 200A142 142 0 0 1 200 58Z"/>
-  <circle class="r" cx="200" cy="200" r="34"/>`},
- {id:"dog",name:"Песик",intro:"Песик! Розфарбуй песика",done:"Песик каже: Гав-гав!",anim:"wiggle",svg:`
-  <path class="r" d="M298 272Q366 250 352 196Q346 184 334 194Q336 236 292 248Z"/>
-  <ellipse class="r" cx="212" cy="292" rx="100" ry="68"/>
-  <ellipse class="r" cx="160" cy="354" rx="34" ry="20"/><ellipse class="r" cx="262" cy="354" rx="34" ry="20"/>
-  <circle class="r" cx="200" cy="160" r="82"/>
-  <ellipse class="r" cx="122" cy="158" rx="28" ry="62" transform="rotate(18 122 158)"/><ellipse class="r" cx="278" cy="158" rx="28" ry="62" transform="rotate(-18 278 158)"/>
-  <ellipse class="r" cx="200" cy="196" rx="44" ry="32"/>
-  <circle class="k" cx="170" cy="140" r="10"/><circle class="k" cx="230" cy="140" r="10"/>
-  <ellipse class="k" cx="200" cy="184" rx="14" ry="10"/><path class="ln" d="M200 194v12M186 212q14 10 28 0"/>`},
- {id:"plane",name:"Літачок",intro:"Літачок! Розфарбуй літачок",done:"Літачок летить: у-у-у!",anim:"drive",svg:`
-  <path class="r" d="M74 196L46 110H92L132 194Z"/>
-  <path class="r" d="M170 194L136 92H190L250 194Z"/>
-  <ellipse class="r" cx="200" cy="208" rx="162" ry="46"/>
-  <path class="r" d="M300 176Q346 182 360 208L300 210Z"/>
-  <path class="r" d="M160 216L122 318H178L248 216Z"/>
-  <circle class="w" cx="150" cy="200" r="11"/><circle class="w" cx="190" cy="200" r="11"/><circle class="w" cx="230" cy="200" r="11"/><circle class="w" cx="270" cy="200" r="11"/>`},
- {id:"boat",name:"Кораблик",intro:"Кораблик! Розфарбуй кораблик",done:"Кораблик пливе: ту-ту!",anim:"swim",svg:`
-  <path class="r" d="M228 62L290 90L228 118Z"/>
-  <rect class="r" x="176" y="134" width="44" height="64" rx="6"/>
-  <rect class="r" x="122" y="190" width="156" height="66" rx="12"/>
-  <path class="r" d="M52 250H348L304 324H96Z"/>
-  <path class="r" d="M14 322Q54 302 94 322T174 322T254 322T334 322T394 322V392H14Z"/>
-  <path class="ln" d="M226 62V134"/>
-  <circle class="w" cx="160" cy="222" r="14"/><circle class="w" cx="240" cy="222" r="14"/>`},
- {id:"star",name:"Зірочка",intro:"Зірочка! Розфарбуй зірочку",done:"Зірочка сяє!",anim:"glow",svg:`
-  <polygon class="r" points="${star(76,76,46,20,5)}"/><polygon class="r" points="${star(334,330,42,18,5)}"/>
-  <polygon class="r" points="${star(200,208,168,74,5)}"/>
-  <circle class="k" cx="176" cy="202" r="9"/><circle class="k" cx="224" cy="202" r="9"/><path class="ln" d="M180 230q20 16 40 0"/>`},
- {id:"moon",name:"Місяць",intro:"Місяць! Розфарбуй місяць",done:"Місяць каже: на добраніч!",anim:"wiggle",svg:`
-  <polygon class="r" points="${star(320,80,40,17,5)}"/><polygon class="r" points="${star(340,210,30,13,5)}"/>
-  <path class="r" d="M193 40A160 160 0 1 0 334 269A135 135 0 0 1 193 40Z"/>
-  <path class="r" d="${cloud(250,350)}"/>
-  <circle class="k" cx="112" cy="190" r="9"/><path class="ln" d="M100 240q22 14 40 -4"/>`},
- {id:"rocket",name:"Ракета",intro:"Ракета! Розфарбуй ракету",done:"Ракета летить до зірок!",anim:"fly",svg:`
-  <path class="r" d="M164 300Q200 396 236 300Z"/>
-  <path class="r" d="M150 200L74 318L150 304Z"/><path class="r" d="M250 200L326 318L250 304Z"/>
-  <path class="r" d="M200 36Q272 110 260 304H140Q128 110 200 36Z"/>
-  <path class="r" d="M200 36Q246 80 256 128H144Q154 80 200 36Z"/>
-  <circle class="r" cx="200" cy="200" r="34"/>`}
-];
-/* Розділи: щоб додати новий, допишіть рядок сюди й картинки в PICS */
-const SECTIONS=[
- {id:"kids",name:"Діти",bg:"#ffe1ec",pics:["boy","girl","ball","house"]},
- {id:"animals",name:"Тварини",bg:"#e3f6d8",pics:["cat","dog","fish","bfly"]},
- {id:"tech",name:"Техніка",bg:"#dcecff",pics:["car","plane","boat"]},
- {id:"stars",name:"Зірки",bg:"#e6e0ff",pics:["star","moon","rocket","sun"]}
-];
 const picSVG=(p,fills=[])=>{let i=0;const s=p.svg.replace(/class="r"/g,()=>{const f=fills[i++];return f?`class="r" style="fill:${f}"`:'class="r"'});
   return `<svg class="pic" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">${s}</svg>`};
 
@@ -450,7 +331,7 @@ function renderAlbum(){const g=$("#albumGrid");
   if(!album.length){g.innerHTML=`<div class="empty" style="grid-column:1/-1">Тут з'являться готові малюнки.<br>Розфарбуй картинку до кінця!</div>`;return}
   g.innerHTML=album.map((a,i)=>`<button class="thumb" data-a="${i}" aria-label="Малюнок ${i+1}">${itemHTML(a)}</button>`).join("")}
 $("#albumGrid").addEventListener("click",e=>{const t=e.target.closest(".thumb");if(!t)return;const a=album[+t.dataset.a];
-  $("#viewerBig").innerHTML=itemHTML(a);$("#viewer").classList.add("on");tone(660,0,.2);if(a.t==="pic"){const p=PICS.find(x=>x.id===a.id);p&&say(p.name)}});
+  $("#viewerBig").innerHTML=itemHTML(a);$("#viewer").classList.add("on");tone(660,0,.2);if(a.t==="pic"){const p=PICS.find(x=>x.id===a.id);p&&say(p.done)}});
 $("#viewer").onclick=()=>$("#viewer").classList.remove("on");
 
 /* ---------- вільне малювання ---------- */
@@ -493,7 +374,7 @@ $("#pFull").onclick=()=>{const d=document.documentElement;try{(d.requestFullscre
 $("#pClose").onclick=()=>{$("#parent").classList.remove("on");if($("#sleep").classList.contains("on")){$("#sleep").classList.remove("on");startTimer()}};
 
 /* ---------- запис голосу ---------- */
-const PHRASES=[...COLORS.map(c=>c[1]),...PICS.map(p=>p.intro),...PICS.map(p=>p.done),...PICS.map(p=>p.name),...SECTIONS.map(x=>x.name),"Малюй пальчиком!","Гарний малюнок! Він уже в альбомі","Час відпочити! Па-па!"];
+const PHRASES=[...COLORS.map(c=>c[1]),...PICS.map(p=>p.intro),...PICS.map(p=>p.done),...SECTIONS.map(x=>x.name),"Малюй пальчиком!","Гарний малюнок! Він уже в альбомі","Час відпочити! Па-па!"];
 window.ROZM_PHRASES=PHRASES;
 let mr=null,mrKey=null,chunks=[];
 function renderRec(){$("#recList").innerHTML=PHRASES.map((t,i)=>`<div class="rrow"><b class="ok">${REC[t]?"✓":""}</b><span>${t}</span>

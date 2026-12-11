@@ -11,7 +11,7 @@ from xml.sax.saxutils import escape
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PHRASES = json.loads((ROOT / "tools/phrases.json").read_text(encoding="utf-8"))
 OUT = ROOT / "voice"
-REV = "r6"          # змінюйте при перегенерації, щоб планшети не брали старі файли з кешу
+REV = "r7"          # змінюйте при перегенерації, щоб планшети не брали старі файли з кешу
 LEAD_MS = 300       # тиша на початку кожної фрази, мс
 import shutil
 shutil.rmtree(OUT, ignore_errors=True)
