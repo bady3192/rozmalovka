@@ -1,5 +1,5 @@
 // Офлайн-кеш. Змініть VERSION після кожного оновлення файлів.
-const VERSION = "rozm-v14";
+const VERSION = "rozm-v15";
 const CORE = ["./", "index.html", "pics.js", "hints.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-192.png", "icons/icon-maskable-512.png", "voice/index.json"];
 // cache:"reload" — беремо свіжі файли з мережі, а не з HTTP-кешу браузера
 self.addEventListener("install", e => {

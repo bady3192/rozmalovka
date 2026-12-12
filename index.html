@@ -260,7 +260,7 @@ svg{display:block}
     <p id="instHint" style="display:none;margin:0 0 10px"></p>
     <div class="row"><span>Весь екран</span><button class="btn" id="pFull">Розгорнути</button></div>
     <button class="btn main" id="pClose">Готово, повернутися</button>
-    <p style="margin:10px 0 0;font-size:13px;text-align:center">Версія 14</p>
+    <p style="margin:10px 0 0;font-size:13px;text-align:center">Версія 15</p>
   </div>
 </div>
 
@@ -364,9 +364,13 @@ $("#art").addEventListener("pointerdown",e=>{if(mode!=="fill"){e.preventDefault(
   const r=e.target.closest(".r");if(!r)return;e.preventDefault();audio();
   if(color===ERASE){if(!r.style.fill)return;r.style.fill="";PEN.clearRegion(+r.dataset.i);tone(330,0,.12,"triangle",.15)}
   else{r.style.fill=color;popSnd()}
-  r.classList.remove("pop");void r.getBBox();r.classList.add("pop");
+  popAnim(r);
   progress[cur.id]=fills();LS.set("progress",progress);
   if(!celebrated&&isFull()){celebrated=true;setTimeout(celebrate,350)}});
+/* «Підстрибування» частини. Частини з атрибутом transform (повернуті, віддзеркалені) не анімуємо:
+   CSS transform-origin зсуває їхній власний поворот, і частина «з'їжджає» з місця. */
+function popAnim(r){if(r.hasAttribute("transform"))return;r.classList.remove("pop");void r.getBBox();r.classList.add("pop");
+  r.addEventListener("animationend",()=>r.classList.remove("pop"),{once:true})}
 /* ---------- олівець і обведення ---------- */
 let mode="fill";
 const SVGNS="http://www.w3.org/2000/svg";
@@ -424,7 +428,7 @@ const PEN=(()=>{let st={},samples={},trace=null,traceDone=false;
     const q=toLocal(s.el,e.clientX,e.clientY);s.d+=`L${q.x.toFixed(1)} ${q.y.toFixed(1)}`;s.pa.setAttribute("d",s.d);
     if(s.t){traceCover(q.x,q.y);return}
     cover(s.sm,q.x,q.y,11);const r=regions[s.i];
-    if(!r.style.fill&&s.sm.pts.length&&s.sm.hit/s.sm.pts.length>.55){r.style.fill=color;r.classList.remove("pop");void r.getBBox();r.classList.add("pop");popSnd();saveP()}}
+    if(!r.style.fill&&s.sm.pts.length&&s.sm.hit/s.sm.pts.length>.55){r.style.fill=color;popAnim(r);popSnd();saveP()}}
   function up(e){const s=st[e.pointerId];delete st[e.pointerId];if(!s||s.t)return;
     const r=regions[s.i];if(!r.style.fill&&s.sm.pts.length&&s.sm.hit/s.sm.pts.length>.55){r.style.fill=color;popSnd();saveP()}}
   function saveP(){progress[cur.id]=fills();LS.set("progress",progress);if(!celebrated&&isFull()){celebrated=true;setTimeout(celebrate,350)}}
