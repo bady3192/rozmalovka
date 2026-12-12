@@ -79,6 +79,14 @@ svg{display:block}
 /* вільне малювання */
 #draw{gap:12px}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#tools{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:clamp(4px,1vmin,10px);background:#fff;border-radius:44px;padding:clamp(5px,1vmin,9px);box-shadow:0 4px 0 #0002,0 8px 22px #1d5fa830;z-index:5}
+#tools .tb{width:clamp(44px,6.6vmin,62px);aspect-ratio:1;border-radius:50%;background:#eef3fb;display:grid;place-items:center;transition:transform .15s}
+#tools .tb svg{width:64%;height:64%}
+#tools .tb.sel{background:#fff;box-shadow:0 0 0 4px var(--ink)}
+#tools .tb:active{transform:scale(.9)}
+#tools .sep{width:3px;align-self:stretch;margin:6px 2px;border-radius:2px;background:#e1e7f2}
+#tools .dot{border-radius:50%;background:var(--dc,#2b2b3a)}
+#tools .rb{width:66%;height:66%;border-radius:50%;background:conic-gradient(#ff3b30,#ff9500,#ffd60a,#34c759,#5ac8fa,#007aff,#af52de,#ff3b30)}
 /* альбом */
 #album{flex-direction:column;align-items:center;gap:12px;overflow-y:auto}
 #album h2{margin:6px 0 0;font-size:clamp(26px,4vw,40px);color:#1d5fa8}
@@ -175,6 +183,18 @@ svg{display:block}
     <canvas id="cv"></canvas>
     <button class="corner l" data-go="home" aria-label="До картинок"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="#1d5fa8"/></svg></button>
     <button class="corner l2" id="snap" aria-label="Зберегти в альбом"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="#ff9500"/><circle cx="9" cy="10" r="2" fill="#fff"/><path d="M5 18l5-5 3 3 2-2 4 4z" fill="#fff"/></svg></button>
+    <div id="tools">
+      <button class="tb" data-size="0" aria-label="Тонка лінія"><i class="dot" style="width:18%;height:18%"></i></button>
+      <button class="tb sel" data-size="1" aria-label="Середня лінія"><i class="dot" style="width:36%;height:36%"></i></button>
+      <button class="tb" data-size="2" aria-label="Товста лінія"><i class="dot" style="width:62%;height:62%"></i></button>
+      <span class="sep"></span>
+      <button class="tb sel" data-tool="pen" aria-label="Пензлик"><svg viewBox="0 0 24 24"><path d="M14.5 3.5l6 6-9 9-6-6z" fill="#ffd60a" stroke="#2b2b3a" stroke-width="1.6" stroke-linejoin="round"/><path d="M5.5 12.5l6 6c-2 2.2-5.6 2.4-8 2 -.4-2.4-.2-6 2-8z" fill="var(--dc,#2b2b3a)" stroke="#2b2b3a" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+      <button class="tb" data-tool="rainbow" aria-label="Чарівна веселка"><i class="rb"></i></button>
+      <button class="tb" data-tool="stars" aria-label="Зірочки"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5-4.9-4.5 6.6-.8z" fill="var(--dc,#ffd60a)" stroke="#2b2b3a" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+      <span class="sep"></span>
+      <button class="tb" id="undo" aria-label="Крок назад"><svg viewBox="0 0 24 24"><path d="M9 5L3 10.5 9 16v-3.5c4.5 0 7.6 1.4 10 5-.8-5.3-4-9.3-10-9.8z" fill="#1d5fa8"/></svg></button>
+      <button class="tb" id="wipe" aria-label="Очистити"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.3 13a1.5 1.5 0 0 1-1.5 1.3H7.8A1.5 1.5 0 0 1 6.3 20z" fill="#ff3b30"/><rect x="3" y="4" width="18" height="3" rx="1.5" fill="#ff3b30"/><path d="M9.5 4V2.6h5V4" fill="none" stroke="#ff3b30" stroke-width="1.6"/><path d="M10 10v8M14 10v8" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    </div>
   </div>
   <div class="palette" data-pal></div>
 </section>
@@ -214,7 +234,7 @@ svg{display:block}
     <p id="instHint" style="display:none;margin:0 0 10px"></p>
     <div class="row"><span>Весь екран</span><button class="btn" id="pFull">Розгорнути</button></div>
     <button class="btn main" id="pClose">Готово, повернутися</button>
-    <p style="margin:10px 0 0;font-size:13px;text-align:center">Версія 12</p>
+    <p style="margin:10px 0 0;font-size:13px;text-align:center">Версія 13</p>
   </div>
 </div>
 
@@ -301,6 +321,7 @@ $("#secGrid").addEventListener("click",e=>{const t=e.target.closest(".tile");if(
 document.querySelectorAll("[data-pal]").forEach(p=>{p.innerHTML=COLORS.map(([c,n])=>`<button class="drop${c===color?" sel":""}" style="--c:${c}" data-c="${c}" aria-label="${n}"></button>`).join("")+`<button class="drop eraser" data-c="${ERASE}" aria-label="Ластик"></button>`;
   p.addEventListener("click",e=>{const d=e.target.closest(".drop");if(!d)return;color=d.dataset.c;
     document.querySelectorAll(".drop").forEach(x=>x.classList.toggle("sel",x.dataset.c===color));
+    syncTools();
     if(color===ERASE){tone(300,0,.18,"triangle",.2);say("Ластик");return}
     const i=COLORS.findIndex(c=>c[0]===color);tone(392*Math.pow(2,i/12),0,.18,"sine",.2);say(COLORS[i][1])})});
 
@@ -344,19 +365,44 @@ $("#viewer").onclick=()=>$("#viewer").classList.remove("on");
 /* ---------- вільне малювання ---------- */
 const cv=$("#cv"),ctx=cv.getContext("2d");let dirty=false,strokes={};
 function sizeCanvas(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);if(!r.width)return;
-  const old=dirty?cv.toDataURL():null;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  const old=dirty?cv.toDataURL():null;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(cv.width!==undo[0]?.width||cv.height!==undo[0]?.height)undo=[];
   ctx.fillStyle="#fff";ctx.fillRect(0,0,r.width,r.height);
   if(old){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,r.width,r.height);im.src=old}}
 const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-cv.addEventListener("pointerdown",e=>{e.preventDefault();audio();cv.setPointerCapture?.(e.pointerId);const p=pt(e);const er=color===ERASE;strokes[e.pointerId]={p,c:er?"#fff":color,w:er?48:22};
-  ctx.fillStyle=strokes[e.pointerId].c;ctx.beginPath();ctx.arc(p[0],p[1],strokes[e.pointerId].w/2,0,7);ctx.fill();dirty=true;tone(500+Math.random()*200,0,.08,"sine",.08)});
+const SIZES=[8,22,46];let size=1,tool="pen",hue=0,undo=[];
+const ink=()=>color===ERASE?"#fff":color;
+function syncTools(){$("#tools").style.setProperty("--dc",color===ERASE?"#c9ccd6":color);
+  if(tool==="rainbow"&&screen==="draw"&&color!==ERASE)setTool("pen",true)}
+function setTool(t,quiet){tool=t;$("#tools").querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("sel",b.dataset.tool===t));
+  if(!quiet){tone(t==="pen"?520:t==="rainbow"?660:780,0,.15,"sine",.18);say({pen:"Пензлик",rainbow:"Чарівна веселка",stars:"Зірочки"}[t])}}
+$("#tools").addEventListener("click",e=>{const b=e.target.closest(".tb");if(!b)return;audio();
+  if(b.dataset.size){size=+b.dataset.size;$("#tools").querySelectorAll("[data-size]").forEach(x=>x.classList.toggle("sel",x===b));
+    tone([700,520,360][size],0,.15,"sine",.18);say(["Тонка лінія","Середня лінія","Товста лінія"][size])}
+  else if(b.dataset.tool)setTool(b.dataset.tool);
+  else if(b.id==="undo"){const im=undo.pop();if(im){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.putImageData(im,0,0);ctx.restore();dirty=true;tone(440,0,.12,"triangle",.15)}else tone(220,0,.12,"triangle",.1)}
+  else if(b.id==="wipe"){if(!dirty)return;pushUndo();clearCanvas(true);tone(330,0,.25,"triangle",.18);say("Усе чисто!")}});
+syncTools();
+function pushUndo(){try{undo.push(ctx.getImageData(0,0,cv.width,cv.height));if(undo.length>6)undo.shift()}catch(e){}}
+function starAt(x,y,r,c){ctx.save();ctx.translate(x,y);ctx.rotate(Math.random()*1.3-.65);ctx.beginPath();
+  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=i%2?r*.45:r;ctx.lineTo(Math.cos(a)*k,Math.sin(a)*k)}
+  ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.restore()}
+const rainbowC=()=>`hsl(${(hue=(hue+5)%360)},95%,55%)`;
+cv.addEventListener("pointerdown",e=>{e.preventDefault();audio();cv.setPointerCapture?.(e.pointerId);const p=pt(e);
+  if(!Object.keys(strokes).length)pushUndo();
+  const er=color===ERASE,w=er?SIZES[size]*2:SIZES[size],t=er?"pen":tool;
+  const s=strokes[e.pointerId]={p,w,t,c:ink(),acc:0};
+  if(t==="stars"){starAt(p[0],p[1],w*.7+8,s.c)}
+  else{ctx.fillStyle=t==="rainbow"?rainbowC():s.c;ctx.beginPath();ctx.arc(p[0],p[1],w/2,0,7);ctx.fill()}
+  dirty=true;tone(500+Math.random()*200,0,.08,"sine",.08)});
 cv.addEventListener("pointermove",e=>{const s=strokes[e.pointerId];if(!s)return;const p=pt(e);
-  ctx.strokeStyle=s.c;ctx.lineWidth=s.w;ctx.lineCap=ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(...s.p);ctx.lineTo(...p);ctx.stroke();s.p=p});
+  if(s.t==="stars"){const r=s.w*.7+8;s.acc+=Math.hypot(p[0]-s.p[0],p[1]-s.p[1]);s.p=p;
+    if(s.acc>r*1.7){s.acc=0;starAt(p[0],p[1],r,s.c);tone(900+Math.random()*500,0,.05,"sine",.05)}return}
+  ctx.strokeStyle=s.t==="rainbow"?rainbowC():s.c;ctx.lineWidth=s.w;ctx.lineCap=ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(...s.p);ctx.lineTo(...p);ctx.stroke();s.p=p});
 ["pointerup","pointercancel","pointerleave"].forEach(t=>cv.addEventListener(t,e=>delete strokes[e.pointerId]));
 function snapDrawing(){if(!dirty)return false;const t=document.createElement("canvas"),k=600/Math.max(cv.width,cv.height);
   t.width=cv.width*k;t.height=cv.height*k;t.getContext("2d").drawImage(cv,0,0,t.width,t.height);
   addToAlbum({t:"img",src:t.toDataURL("image/jpeg",.8)});return true}
-function clearCanvas(){dirty=false;sizeCanvas()}
+function clearCanvas(keep){dirty=false;if(!keep)undo=[];sizeCanvas()}
 $("#snap").onclick=()=>{if(snapDrawing()){fanfare();confetti();say("Гарний малюнок! Він уже в альбомі");setTimeout(clearCanvas,1200)}};
 window.addEventListener("resize",()=>{if(screen==="draw")sizeCanvas()});
 
@@ -381,7 +427,7 @@ $("#pFull").onclick=()=>{const d=document.documentElement;try{(d.requestFullscre
 $("#pClose").onclick=()=>{$("#parent").classList.remove("on");if($("#sleep").classList.contains("on")){$("#sleep").classList.remove("on");startTimer()}};
 
 /* ---------- запис голосу ---------- */
-const PHRASES=[...COLORS.map(c=>c[1]),...PICS.map(p=>p.intro),...PICS.map(p=>p.done),...SECTIONS.map(x=>x.name),"Ластик","Малюй пальчиком!","Гарний малюнок! Він уже в альбомі","Час відпочити! Па-па!"];
+const PHRASES=[...COLORS.map(c=>c[1]),...PICS.map(p=>p.intro),...PICS.map(p=>p.done),...SECTIONS.map(x=>x.name),"Ластик","Тонка лінія","Середня лінія","Товста лінія","Пензлик","Чарівна веселка","Зірочки","Усе чисто!","Малюй пальчиком!","Гарний малюнок! Він уже в альбомі","Час відпочити! Па-па!"];
 window.ROZM_PHRASES=PHRASES;
 let mr=null,mrKey=null,chunks=[];
 function renderRec(){$("#recList").innerHTML=PHRASES.map((t,i)=>`<div class="rrow"><b class="ok">${REC[t]?"✓":""}</b><span>${t}</span>
