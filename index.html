@@ -48,6 +48,25 @@ svg{display:block}
 #paint .stage,#draw .stage{flex:1;position:relative;background:var(--paper);border-radius:32px;box-shadow:0 8px 0 #0001,0 14px 34px #1d5fa82a;overflow:hidden}
 #art{position:absolute;inset:clamp(64px,9vmin,90px) 4% 4%}
 #art svg{width:100%;height:100%;overflow:visible}
+#art{touch-action:none}
+#art .ps,#art .ol,#art .tr path{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#art .ol{stroke:var(--ink);stroke-width:7}
+#art svg.trace .r{fill:#fff!important;stroke:#9aa3b5;stroke-width:5;stroke-dasharray:.1 13;stroke-linecap:round}
+#art svg.trace .ln,#art svg.trace .w{stroke:#9aa3b5;stroke-width:5;stroke-dasharray:.1 13}
+#art svg.trace .w{fill:#fff}
+#art svg.probe .ln,#art svg.probe .w{pointer-events:visibleStroke}#art svg.probe *{stroke-dasharray:none!important}
+#art svg.trace .pg,#art svg.trace .ol{display:none}
+#modes{position:absolute;top:12px;left:calc(24px + clamp(52px,7vmin,68px));display:flex;gap:8px;z-index:5}
+#modes button{width:clamp(52px,7vmin,68px);aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 4px 0 #0002;display:grid;place-items:center}
+#modes button svg{width:60%;height:60%}
+#modes button.sel{box-shadow:0 0 0 4px var(--ink)}
+#hint{position:absolute;left:12px;bottom:12px;width:clamp(96px,19vmin,180px);aspect-ratio:1;background:#fff;border-radius:20px;box-shadow:0 4px 0 #0002,0 6px 18px #1d5fa830;padding:6px;z-index:4;display:none;pointer-events:none}
+#hint svg{width:100%;height:100%}
+#hint.pulse{animation:hpulse .5s ease-in-out 2}
+@keyframes hpulse{50%{transform:scale(1.18);box-shadow:0 0 0 6px var(--accent)}}
+#paint.m-pencil #hint{display:block}
+#pen{position:absolute;width:clamp(56px,9vmin,84px);aspect-ratio:1;left:0;top:0;pointer-events:none;z-index:6;display:none;filter:drop-shadow(2px 4px 0 #0002)}
+#paint.m-pencil #pen,#paint.m-trace #pen{display:block}
 #art .r{fill:#fff;stroke:var(--ink);stroke-width:7;stroke-linejoin:round;transition:fill .25s;cursor:pointer}
 #art .d,.tile .d,.thumb .d{pointer-events:none}
 .pic .r{fill:#fff;stroke:var(--ink);stroke-width:7;stroke-linejoin:round}
@@ -174,6 +193,13 @@ svg{display:block}
   <div class="stage">
     <button class="corner l" data-go="back" aria-label="Назад до картинок"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="#1d5fa8"/></svg></button>
     <div id="art"></div>
+    <div id="modes">
+      <button data-m="fill" aria-label="Заливка"><svg viewBox="0 0 24 24"><path d="M5 10l7-7 8 8-7 7a2 2 0 0 1-2.8 0L5 12.8A2 2 0 0 1 5 10z" fill="#5ac8fa" stroke="#2b2b3a" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 11h15" stroke="#2b2b3a" stroke-width="1.6"/><path d="M20 14s2 2.6 2 4a2 2 0 0 1-4 0c0-1.4 2-4 2-4z" fill="#007aff"/></svg></button>
+      <button data-m="pencil" aria-label="Олівець"><svg viewBox="0 0 24 24"><path d="M16.5 3.5l4 4L9 19l-5 1 1-5z" fill="#ffd60a" stroke="#2b2b3a" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 20l1-5 4 4z" fill="#ff3b30"/><path d="M14.5 5.5l4 4" stroke="#2b2b3a" stroke-width="1.6"/></svg></button>
+      <button data-m="trace" aria-label="Обведи по крапочках"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#2b2b3a" stroke-width="2.2" stroke-dasharray="1 3.2" stroke-linecap="round"/><path d="M12 4a8 8 0 0 1 8 8" fill="none" stroke="#1c1c1e" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+    </div>
+    <div id="hint" aria-hidden="true"></div>
+    <svg id="pen" viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(45 32 32)"><rect x="25" y="2" width="14" height="40" rx="2" fill="var(--pc,#ff3b30)" stroke="#2b2b3a" stroke-width="2.5"/><rect x="25" y="2" width="14" height="8" rx="2" fill="#ff9fc6" stroke="#2b2b3a" stroke-width="2.5"/><path d="M25 42h14l-7 16z" fill="#f3d2a2" stroke="#2b2b3a" stroke-width="2.5" stroke-linejoin="round"/><path d="M29.5 52.5h5L32 58z" fill="var(--pc,#ff3b30)"/></g></svg>
   </div>
   <div class="palette" data-pal></div>
 </section>
@@ -234,7 +260,7 @@ svg{display:block}
     <p id="instHint" style="display:none;margin:0 0 10px"></p>
     <div class="row"><span>Весь екран</span><button class="btn" id="pFull">Розгорнути</button></div>
     <button class="btn main" id="pClose">Готово, повернутися</button>
-    <p style="margin:10px 0 0;font-size:13px;text-align:center">Версія 13</p>
+    <p style="margin:10px 0 0;font-size:13px;text-align:center">Версія 14</p>
   </div>
 </div>
 
@@ -248,6 +274,7 @@ svg{display:block}
 </div>
 
 <script src="pics.js"></script>
+<script src="hints.js"></script>
 <script>
 {
 /* ---------- дані ---------- */
@@ -329,16 +356,95 @@ document.querySelectorAll("[data-pal]").forEach(p=>{p.innerHTML=COLORS.map(([c,n
 let regions=[],celebrated=false;
 function openPic(id){cur=PICS.find(p=>p.id===id);celebrated=false;
   const art=$("#art");art.className="";art.innerHTML=picSVG(cur,progress[id]);
-  regions=[...art.querySelectorAll(".r")];regions.forEach((r,i)=>r.dataset.i=i);
-  celebrated=!!doneSet[id]&&isFull();show("paint");say(cur.intro)}
+  regions=[...art.querySelectorAll(".r")];regions.forEach((r,i)=>{r.dataset.i=i;r.id="rg"+i});
+  celebrated=!!doneSet[id]&&isFull();PEN.reset();show("paint");setMode(S.mode||"fill",true);say(cur.intro)}
 const fills=()=>regions.map(r=>r.style.fill||"");
 const isFull=()=>regions.every(r=>r.style.fill);
-$("#art").addEventListener("pointerdown",e=>{const r=e.target.closest(".r");if(!r)return;e.preventDefault();audio();
-  if(color===ERASE){if(!r.style.fill)return;r.style.fill="";tone(330,0,.12,"triangle",.15)}
+$("#art").addEventListener("pointerdown",e=>{if(mode!=="fill"){e.preventDefault();audio();PEN.down(e);return}
+  const r=e.target.closest(".r");if(!r)return;e.preventDefault();audio();
+  if(color===ERASE){if(!r.style.fill)return;r.style.fill="";PEN.clearRegion(+r.dataset.i);tone(330,0,.12,"triangle",.15)}
   else{r.style.fill=color;popSnd()}
   r.classList.remove("pop");void r.getBBox();r.classList.add("pop");
   progress[cur.id]=fills();LS.set("progress",progress);
   if(!celebrated&&isFull()){celebrated=true;setTimeout(celebrate,350)}});
+/* ---------- олівець і обведення ---------- */
+let mode="fill";
+const SVGNS="http://www.w3.org/2000/svg";
+const hintOf=i=>{const h=HINTS[cur.id];return h?HINT_COLORS[h[i]]:null};
+function setMode(m,quiet){if(m==="trace"&&mode==="trace")m=S.mode||"fill";
+  mode=m;if(m!=="trace"){S.mode=m;LS.set("settings",S)}
+  const pnt=$("#paint");pnt.classList.toggle("m-pencil",m==="pencil");pnt.classList.toggle("m-trace",m==="trace");
+  document.querySelectorAll("#modes [data-m]").forEach(b=>b.classList.toggle("sel",b.dataset.m===m));
+  const sv=$("#art svg");if(sv)sv.classList.toggle("trace",m==="trace");
+  if(m==="pencil")$("#hint").innerHTML=HINTS[cur.id]?picSVG(cur,[...HINTS[cur.id]].map(c=>HINT_COLORS[c])):"";
+  if(m==="trace")PEN.startTrace();else PEN.stopTrace();
+  PEN.park();syncPen();
+  if(!quiet){tone(m==="fill"?520:m==="pencil"?660:780,0,.15,"sine",.18);say({fill:"Заливка",pencil:"Олівець",trace:"Обведи малюнок по крапочках"}[m])}}
+$("#modes").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;audio();setMode(b.dataset.m)});
+$("#modes").addEventListener("pointerdown",e=>e.stopPropagation());
+function syncPen(){$("#pen").style.setProperty("--pc",mode==="trace"?"#1c1c1e":color===ERASE?"#c9ccd6":color)}
+document.querySelectorAll("[data-pal]").forEach(p=>p.addEventListener("click",()=>setTimeout(syncPen)));
+let lastNag=0;
+const PEN=(()=>{let st={},samples={},trace=null,traceDone=false;
+  const svg=()=>$("#art svg");
+  const toLocal=(el,x,y)=>new DOMPoint(x,y).matrixTransform(el.getScreenCTM().inverse());
+  function place(x,y){const s=$("#paint .stage").getBoundingClientRect(),pen=$("#pen"),w=pen.getBoundingClientRect().width||64;
+    pen.style.transform=`translate(${x-s.left-w*.15}px,${y-s.top-w*.85}px)`}
+  function park(){const s=$("#paint .stage").getBoundingClientRect();if(s.width)place(s.right-110,s.bottom-30)}
+  function group(i){const r=regions[i];let g=svg().querySelector("#pg"+i);if(g)return g;
+    let defs=svg().querySelector("defs");if(!defs){defs=document.createElementNS(SVGNS,"defs");svg().prepend(defs)}
+    const cp=document.createElementNS(SVGNS,"clipPath");cp.id="cp"+i;const u=document.createElementNS(SVGNS,"use");u.setAttribute("href","#rg"+i);cp.appendChild(u);defs.appendChild(cp);
+    g=document.createElementNS(SVGNS,"g");g.id="pg"+i;g.setAttribute("class","pg");g.setAttribute("clip-path",`url(#cp${i})`);
+    const ol=document.createElementNS(SVGNS,"use");ol.setAttribute("href","#rg"+i);ol.setAttribute("class","ol");
+    r.after(g);g.after(ol);return g}
+  function regionSamples(i){if(samples[i])return samples[i];const r=regions[i],b=r.getBBox(),pts=[];
+    const m=r.parentNode.getScreenCTM().inverse().multiply(r.getScreenCTM());
+    for(let gx=0;gx<14;gx++)for(let gy=0;gy<14;gy++){const x=b.x+(gx+.5)*b.width/14,y=b.y+(gy+.5)*b.height/14;
+      try{if(r.isPointInFill(new DOMPoint(x,y))){const q=new DOMPoint(x,y).matrixTransform(m);pts.push([q.x,q.y,0])}}catch(e){}}
+    return samples[i]={pts,hit:0}}
+  function cover(sm,x,y,rad){for(const q of sm.pts)if(!q[2]&&(q[0]-x)**2+(q[1]-y)**2<rad*rad){q[2]=1;sm.hit++}}
+  function clearRegion(i){const g=svg()?.querySelector("#pg"+i);if(g)g.innerHTML="";delete samples[i]}
+  function down(e){const x=e.clientX,y=e.clientY;place(x,y);
+    if(mode==="trace"){if(!trace||traceDone)return;
+      if(color===ERASE){const l=trace.g.lastElementChild;if(l){l.remove();tone(330,0,.12,"triangle",.15)}return}
+      const sv=svg(),q=toLocal(sv,x,y),pa=document.createElementNS(SVGNS,"path");pa.setAttribute("stroke","#1c1c1e");pa.setAttribute("stroke-width","11");
+      pa.setAttribute("d",`M${q.x.toFixed(1)} ${q.y.toFixed(1)}l0 0`);trace.g.appendChild(pa);st[e.pointerId]={pa,d:pa.getAttribute("d"),el:sv,t:1};
+      traceCover(q.x,q.y);$("#art").setPointerCapture?.(e.pointerId);return}
+    const r=e.target.closest?.(".r");if(!r){park();return}const i=+r.dataset.i;
+    if(color===ERASE){if(r.style.fill||svg().querySelector("#pg"+i)?.childElementCount){r.style.fill="";clearRegion(i);saveP();tone(330,0,.12,"triangle",.15)}return}
+    const want=hintOf(i);
+    if(want&&want.toLowerCase()!==color.toLowerCase()){tone(196,0,.2,"triangle",.15);const h=$("#hint");h.classList.remove("pulse");void h.offsetWidth;h.classList.add("pulse");
+      if(Date.now()-lastNag>8000){lastNag=Date.now();say("Подивись на маленьку картинку")}return}
+    const g=group(i),par=r.parentNode,q=toLocal(par,x,y),pa=document.createElementNS(SVGNS,"path");
+    pa.setAttribute("class","ps");pa.setAttribute("stroke",color);pa.setAttribute("stroke-width","18");
+    pa.setAttribute("d",`M${q.x.toFixed(1)} ${q.y.toFixed(1)}l0 0`);g.appendChild(pa);
+    st[e.pointerId]={pa,d:pa.getAttribute("d"),el:par,i,sm:regionSamples(i)};cover(st[e.pointerId].sm,q.x,q.y,11);
+    $("#art").setPointerCapture?.(e.pointerId);tone(600+Math.random()*200,0,.06,"sine",.06)}
+  function move(e){const s=st[e.pointerId];if(mode!=="fill")place(e.clientX,e.clientY);if(!s)return;
+    const q=toLocal(s.el,e.clientX,e.clientY);s.d+=`L${q.x.toFixed(1)} ${q.y.toFixed(1)}`;s.pa.setAttribute("d",s.d);
+    if(s.t){traceCover(q.x,q.y);return}
+    cover(s.sm,q.x,q.y,11);const r=regions[s.i];
+    if(!r.style.fill&&s.sm.pts.length&&s.sm.hit/s.sm.pts.length>.55){r.style.fill=color;r.classList.remove("pop");void r.getBBox();r.classList.add("pop");popSnd();saveP()}}
+  function up(e){const s=st[e.pointerId];delete st[e.pointerId];if(!s||s.t)return;
+    const r=regions[s.i];if(!r.style.fill&&s.sm.pts.length&&s.sm.hit/s.sm.pts.length>.55){r.style.fill=color;popSnd();saveP()}}
+  function saveP(){progress[cur.id]=fills();LS.set("progress",progress);if(!celebrated&&isFull()){celebrated=true;setTimeout(celebrate,350)}}
+  function startTrace(){const sv=svg();if(!sv)return;traceDone=false;
+    if(!trace){const g=document.createElementNS(SVGNS,"g");g.setAttribute("class","tr");sv.appendChild(g);trace={g,pts:[]};
+      requestAnimationFrame(()=>requestAnimationFrame(sampleTrace))}}
+  function sampleTrace(){if(!trace)return;const sv=svg(),inv=sv.getScreenCTM().inverse(),pts=[];sv.classList.add("probe");
+    sv.querySelectorAll(".r,.ln,.w").forEach(el=>{if(!el.getTotalLength)return;let L=0;try{L=el.getTotalLength()}catch(e){}
+      const m=inv.multiply(el.getScreenCTM()),sc=el.getScreenCTM();
+      for(let d=0;d<L;d+=12){const p=el.getPointAtLength(d),sp=new DOMPoint(p.x,p.y).matrixTransform(sc);
+        const hit=document.elementFromPoint(sp.x,sp.y);if(hit!==el)continue;
+        const q=new DOMPoint(p.x,p.y).matrixTransform(m);pts.push([q.x,q.y,0])}});
+    sv.classList.remove("probe");trace.pts=pts;trace.hit=0}
+  function traceCover(x,y){if(!trace||traceDone)return;for(const q of trace.pts)if(!q[2]&&(q[0]-x)**2+(q[1]-y)**2<324){q[2]=1;trace.hit++}
+    if(trace.pts.length&&trace.hit/trace.pts.length>.7){traceDone=true;st={};fanfare();say("Молодець! Тепер розфарбуй");
+      setTimeout(()=>{if(mode==="trace")setMode(S.mode||"fill",true)},1400)}}
+  function stopTrace(){if(trace){trace.g.remove();trace=null}}
+  function reset(){st={};samples={};trace=null;traceDone=false}
+  const a=$("#art");a.addEventListener("pointermove",move);["pointerup","pointercancel"].forEach(t=>a.addEventListener(t,up));
+  return{down,reset,park,clearRegion,startTrace,stopTrace}})();
 function celebrate(){fanfare();setTimeout(()=>say(cur.done),700);
   const art=$("#art");art.className="";void art.offsetWidth;art.className="anim-"+cur.anim;
   confetti();doneSet[cur.id]=1;LS.set("done",doneSet);
@@ -427,7 +533,7 @@ $("#pFull").onclick=()=>{const d=document.documentElement;try{(d.requestFullscre
 $("#pClose").onclick=()=>{$("#parent").classList.remove("on");if($("#sleep").classList.contains("on")){$("#sleep").classList.remove("on");startTimer()}};
 
 /* ---------- запис голосу ---------- */
-const PHRASES=[...COLORS.map(c=>c[1]),...PICS.map(p=>p.intro),...PICS.map(p=>p.done),...SECTIONS.map(x=>x.name),"Ластик","Тонка лінія","Середня лінія","Товста лінія","Пензлик","Чарівна веселка","Зірочки","Усе чисто!","Малюй пальчиком!","Гарний малюнок! Він уже в альбомі","Час відпочити! Па-па!"];
+const PHRASES=[...COLORS.map(c=>c[1]),...PICS.map(p=>p.intro),...PICS.map(p=>p.done),...SECTIONS.map(x=>x.name),"Ластик","Заливка","Олівець","Обведи малюнок по крапочках","Молодець! Тепер розфарбуй","Подивись на маленьку картинку","Тонка лінія","Середня лінія","Товста лінія","Пензлик","Чарівна веселка","Зірочки","Усе чисто!","Малюй пальчиком!","Гарний малюнок! Він уже в альбомі","Час відпочити! Па-па!"];
 window.ROZM_PHRASES=PHRASES;
 let mr=null,mrKey=null,chunks=[];
 function renderRec(){$("#recList").innerHTML=PHRASES.map((t,i)=>`<div class="rrow"><b class="ok">${REC[t]?"✓":""}</b><span>${t}</span>
